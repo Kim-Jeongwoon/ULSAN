@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1ST // DEC 31 — ANNIVERSARY</title>
+<meta name="description" content="1월부터 12월까지, 두 사람이 걸어온 365일을 따라 걷는 작은 게임.">
+<meta name="theme-color" content="#c8b8e8">
+
+<!--
+  ────────────────────────────────────────────────────────────────────────────
+   1ST // DEC 31 — ANNIVERSARY  (single HTML file)
+  ────────────────────────────────────────────────────────────────────────────
+
+  ■ 사진 / 영상 바꾸는 곳
+    아래 <script> 맨 위의  MONTHS  배열만 고치면 됩니다.
+
+      { num:'01', mon:'JAN', kor:'1월', title:'첫 만남',
+        note:'이 달의 짧은 코멘트',
+        media:'photos/01.jpg',      // ← 사진 또는 동영상 경로
+        mediaType:'image',          // ← 'image' 또는 'video'
+        poster:'' }                 // ← (영상일 때) 썸네일 이미지, 없으면 ''
+
+    · 사진 : media:'photos/01.jpg', mediaType:'image'
+    · 영상 : media:'videos/01.mp4', mediaType:'video', poster:'photos/01-cover.jpg'
+    · media 를 '' 로 두면 예쁜 자리표시(placeholder)가 그대로 나옵니다.
+    · 파일은 이 HTML 과 같은 폴더에 photos/ , videos/ 폴더를 만들어 넣으면 가장 간단합니다.
+    · 영상은 모달 안에서 <video controls playsinline> 로 재생됩니다. (mp4 / webm / mov)
+    · 인터넷 주소(https://...)도 그대로 넣을 수 있습니다.
+
+  ■ 편지 내용 바꾸는 곳
+    아래쪽 <section class="letter"> 안의 "편지 본문" 주석 위치.
+
+  ■ 문구 / 색 바꾸는 곳
+    :root 의 색 변수와 각 섹션의 한국어 문장.
+
+  ■ 조작
+    ← → 또는 A / D 로 걷기 · SPACE / ENTER 또는 OPEN 버튼으로 열기
+    모바일은 화면 아래 ← / OPEN / → 버튼, 12달 카드를 눌러도 그 달로 이동해 열립니다.
+  ────────────────────────────────────────────────────────────────────────────
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&family=Gaegu:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   0. TOKENS
+   ============================================================ */
+:root{
+  --paper:#c8b8e8;
+  --paper-2:#d6caef;
+  --paper-3:#bcaae2;
+  --ink:#0f0d17;
+  --blue:#0022ff;
+  --lime:#d4ff2a;
+  --magenta:#ff44cc;
+  --cream:#fff7ef;
+  --muted:rgba(15,13,23,.62);
+  --line:rgba(15,13,23,.22);
+  --disp:'Archivo Black','Anton','Noto Sans KR',system-ui,sans-serif;
+  --mono:'IBM Plex Mono','Noto Sans Mono',ui-monospace,monospace;
+  --sans:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --hand:'Gaegu','Nanum Pen Script','Nanum Brush Script',cursive;
+  --pad:clamp(18px,3.2vw,44px);
+  --max:1420px;
+  --ease:cubic-bezier(.22,.7,.2,1);
+}
+
+/* ============================================================
+   1. BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:16px;line-height:1.75;font-weight:400;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;word-break:keep-all;
+  background-image:
+    radial-gradient(120% 80% at 12% 0%, rgba(255,255,255,.28), transparent 60%),
+    radial-gradient(90% 70% at 88% 30%, rgba(255,68,204,.10), transparent 60%);
+}
+img,video,svg{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+a{color:inherit}
+::selection{background:var(--lime);color:var(--ink)}
+
+/* risograph grain over the whole sheet */
+.grain{
+  position:fixed;inset:0;pointer-events:none;z-index:400;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.62'/%3E%3C/svg%3E");
+  opacity:.22;mix-blend-mode:multiply;
+}
+
+/* ============================================================
+   2. TOP BAR
+   ============================================================ */
+.top{
+  max-width:var(--max);margin:0 auto;padding:22px var(--pad) 8px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{
+  font-family:var(--disp);font-size:clamp(15px,1.5vw,19px);letter-spacing:-.02em;
+  text-decoration:none;line-height:1;display:flex;align-items:baseline;gap:4px;
+}
+.brand b{color:var(--blue)}
+.brand i{font-style:normal;color:var(--ink);opacity:.5;margin:0 2px}
+.nav{display:flex;align-items:center;gap:clamp(14px,2.4vw,38px)}
+.nav a,.nav button{
+  font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  text-decoration:none;background:none;border:0;padding:2px 0;cursor:pointer;color:var(--ink);
+  border-bottom:1px solid transparent;transition:border-color .2s,color .2s;
+}
+.nav a:hover,.nav button:hover{border-bottom-color:var(--blue);color:var(--blue)}
+.nav .navyear{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted)}
+@media (max-width:640px){ .nav .navyear{display:none} .nav{gap:14px} }
+
+/* ============================================================
+   3. HERO
+   ============================================================ */
+.hero{max-width:var(--max);margin:0 auto;padding:clamp(10px,2vw,26px) var(--pad) 10px;position:relative}
+.hero-head{position:relative}
+.display{
+  margin:0;font-family:var(--disp);text-transform:uppercase;
+  font-size:clamp(42px,9.4vw,136px);line-height:.86;letter-spacing:-.035em;
+  max-width:88%;
+}
+.display .row{display:block;white-space:nowrap}
+.display .blue{color:var(--blue)}
+.display .slash{
+  display:inline-block;transform:skewX(-13deg) translateY(-.03em);
+  letter-spacing:-.07em;margin:0 -.01em 0 .02em;
+}
+.display .ink{text-shadow:2px 1px 0 rgba(255,68,204,.16)}
+.display .blue{text-shadow:2px 1px 0 rgba(212,255,42,.35)}
+
+/* oval stickers */
+.badge{
+  position:absolute;border-radius:50%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;
+  font-family:var(--disp);text-transform:uppercase;line-height:1.05;
+}
+.badge-lime{
+  right:6px;top:-4%;width:clamp(150px,15.6vw,216px);height:clamp(120px,12.4vw,172px);
+  background:var(--lime);transform:rotate(7deg);
+  box-shadow:0 0 0 1px rgba(15,13,23,.05);
+  padding:12px 16px;gap:1px;
+}
+.badge-lime .bt{font-size:clamp(11px,1.16vw,16px);letter-spacing:.02em;white-space:nowrap;line-height:1}
+.badge-lime .daisy{width:36%;height:auto;aspect-ratio:1;margin:3px 0 4px}
+.badge-lime .bb{font-size:clamp(6.5px,.74vw,9.5px);font-family:var(--mono);letter-spacing:.08em;line-height:1.45;font-weight:500}
+.badge-magenta{
+  position:relative;flex:0 0 auto;width:clamp(118px,12vw,164px);height:clamp(88px,9vw,124px);
+  background:var(--magenta);transform:rotate(-8deg);color:var(--ink);
+  font-family:var(--mono);font-weight:500;font-size:clamp(8px,.85vw,11px);
+  letter-spacing:.1em;line-height:1.6;padding:6%;
+  box-shadow:3px 3px 0 rgba(15,13,23,.15);
+}
+.badge-magenta .st{position:absolute;right:12%;bottom:14%;width:12px;color:var(--ink)}
+
+.hero-foot{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  gap:clamp(16px,3vw,46px);align-items:start;margin-top:clamp(14px,2vw,26px);
+}
+.intro{
+  margin:0;max-width:52ch;font-size:clamp(13px,1.05vw,15.5px);line-height:1.95;
+  color:rgba(15,13,23,.86);
+}
+.intro b{font-weight:700}
+.intro .u{background:linear-gradient(transparent 62%, var(--lime) 62%, var(--lime) 92%, transparent 92%)}
+.keys{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:0;list-style:none}
+.keys li{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  background:rgba(255,247,239,.55);border:1px solid rgba(15,13,23,.5);
+  padding:5px 9px;border-radius:2px;text-transform:uppercase;
+}
+.keys kbd{
+  font-family:var(--mono);font-size:10px;background:var(--ink);color:var(--cream);
+  padding:1px 5px;border-radius:2px;
+}
+@media (max-width:900px){
+  .display{max-width:100%}
+  .badge-lime{position:relative;right:auto;top:auto;margin:12px 0 2px auto;
+    width:140px;height:110px;transform:rotate(6deg)}
+  .hero-foot{grid-template-columns:1fr;gap:14px}
+  .hero-foot .starburst{display:none}
+  .badge-magenta{width:104px;height:78px;transform:rotate(-6deg);font-size:8px}
+  .intro{font-size:13.5px}
+}
+
+/* hand drawn stars */
+.star{position:absolute;color:var(--ink);pointer-events:none}
+.star svg{width:100%;height:100%}
+.s1{width:34px;height:34px;right:26%;top:2%;transform:rotate(12deg)}
+.s2{width:22px;height:22px;right:14%;top:38%;transform:rotate(-8deg)}
+.s3{width:40px;height:40px;left:36%;bottom:-4%;transform:rotate(18deg)}
+.s4{width:18px;height:18px;left:48%;bottom:14%;transform:rotate(-14deg)}
+@media (max-width:900px){ .s1{width:22px;right:6%;top:-2%} .s2,.s3,.s4{display:none}
+  .keys li:last-child{display:none}
+}
+
+/* ============================================================
+   4. WALK SECTION
+   ============================================================ */
+.walk{max-width:var(--max);margin:clamp(10px,2.4vw,34px) auto 0;padding:0 var(--pad)}
+.walk-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
+  border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap;
+}
+.wh-l{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tagchip{
+  font-family:var(--disp);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  background:var(--lime);padding:5px 10px 4px;border-radius:2px;transform:rotate(-1deg);
+}
+.walk-head .mono{font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:rgba(15,13,23,.72)}
+.wh-r{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.hudnow b{font-family:var(--disp);color:var(--blue);font-size:13px;letter-spacing:.02em}
+.hudcount{font-family:var(--mono);font-size:11px;letter-spacing:.1em}
+.hudcount b{font-family:var(--disp);font-size:13px}
+
+/* stage */
+.stage{
+  position:relative;margin-top:10px;height:560px;overflow:hidden;
+  touch-action:pan-y;
+}
+.world{position:absolute;left:0;top:0;will-change:transform}
+.stage-hint{
+  position:absolute;left:0;bottom:8px;z-index:20;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(15,13,23,.72);pointer-events:none;
+  background:rgba(255,247,239,.72);border:1px solid rgba(15,13,23,.25);
+  padding:4px 8px;border-radius:2px;backdrop-filter:blur(2px);
+}
+.toast{
+  position:absolute;left:50%;bottom:12px;transform:translate(-50%,10px);
+  background:var(--ink);color:var(--cream);font-family:var(--mono);font-size:11px;
+  letter-spacing:.06em;padding:7px 12px;border-radius:2px;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;z-index:30;white-space:nowrap;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* path */
+.path-svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.path-base{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 11;opacity:.9}
+.path-prog{fill:none;stroke:var(--blue);stroke-width:6;stroke-linecap:round;opacity:.85}
+.path-node{fill:var(--ink)}
+.path-node.here{fill:var(--blue)}
+
+/* pin anchor */
+.pin{position:absolute;width:0;height:0}
+
+/* month tag */
+.ntag{
+  position:absolute;transform:translateX(-50%);text-align:center;pointer-events:none;
+  transition:opacity .3s;
+}
+.ntag b{
+  display:block;font-family:var(--disp);font-size:clamp(19px,2.1vw,31px);line-height:.9;
+  color:var(--blue);letter-spacing:-.01em;
+}
+.ntag span{
+  display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;
+  margin-top:3px;color:rgba(15,13,23,.8);
+}
+.ntag.here b{color:var(--ink)}
+.ntag.here span{color:var(--blue)}
+
+/* photo card */
+.mcard{
+  position:absolute;padding:0;border:0;background:none;cursor:pointer;
+  transition:transform .22s var(--ease);
+}
+.mcard .frame{position:absolute;inset:0;outline:1px solid var(--blue);outline-offset:0}
+.mcard .frame::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(0,34,255,.0)}
+.mcard .handle{
+  position:absolute;width:7px;height:7px;background:var(--cream);
+  border:1px solid var(--blue);z-index:3;
+}
+.mcard .handle.tl{left:-4px;top:-4px}
+.mcard .handle.tr{right:-4px;top:-4px}
+.mcard .handle.bl{left:-4px;bottom:-4px}
+.mcard .handle.br{right:-4px;bottom:-4px}
+.mcard .dimtag{
+  position:absolute;right:0;bottom:-15px;font-family:var(--mono);font-size:8.5px;
+  letter-spacing:.06em;color:var(--blue);z-index:3;
+}
+.mcard .ph{
+  position:absolute;inset:0;overflow:hidden;background:var(--paper-2);
+}
+.mcard .ph::after{
+  content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.10;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23p)' opacity='0.7'/%3E%3C/svg%3E");
+}
+.mcard .ph img,.mcard .ph video{width:100%;height:100%;object-fit:cover}
+.mcard .ph .ph-svg{width:100%;height:100%}
+.mcard:hover{transform:translateY(-3px) rotate(-1deg)}
+.mcard:hover .frame{outline-width:2px}
+.mcard.is-here .frame{outline-width:2px;box-shadow:0 0 0 5px rgba(212,255,42,.65)}
+.mcard:focus-visible{outline:none}
+.mcard:focus-visible .frame{outline:2px dashed var(--magenta);outline-offset:4px}
+.openedtag{
+  position:absolute;right:-14px;top:-16px;z-index:4;
+  background:var(--lime);color:var(--ink);font-family:var(--mono);font-size:8px;
+  letter-spacing:.1em;padding:3px 6px;transform:rotate(9deg);border:1px solid var(--ink);
+  display:none;
+}
+.mcard.is-open .openedtag{display:block}
+.vbadge{
+  position:absolute;left:6px;top:6px;z-index:4;background:var(--ink);color:var(--cream);
+  font-family:var(--mono);font-size:8px;letter-spacing:.1em;padding:2px 5px;display:none;
+}
+.mcard.is-video .vbadge{display:block}
+
+/* characters */
+.ch{position:absolute;transform-origin:center bottom;will-change:transform}
+.ch svg{width:100%;height:100%;image-rendering:pixelated}
+.ch[data-face="left"] svg{transform:scaleX(-1)}
+.ch .bob{transform-origin:center bottom}
+.ch.is-walk .bob{animation:walkbob .30s steps(2,end) infinite}
+.ch:not(.is-walk) .bob{animation:idlebob 2.2s ease-in-out infinite}
+.ch .shadow{
+  position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);
+  width:52%;height:7px;border-radius:50%;background:rgba(15,13,23,.18);filter:blur(1px);
+}
+@keyframes walkbob{0%{transform:translateY(0)}50%{transform:translateY(-3px)}100%{transform:translateY(0)}}
+@keyframes idlebob{0%,72%,100%{transform:translateY(0)}80%,88%{transform:translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){
+  .ch .bob{animation:none!important}
+  html{scroll-behavior:auto}
+}
+
+/* hearts */
+.fx{position:absolute;left:0;top:0;z-index:10;pointer-events:none}
+.heart{position:absolute;width:22px;height:20px;animation:heartUp 1.5s cubic-bezier(.3,.7,.4,1) forwards}
+.heart svg{width:100%;height:100%}
+@keyframes heartUp{
+  0%{opacity:0;transform:translate(-50%,0) scale(.6)}
+  18%{opacity:1;transform:translate(-50%,-10px) scale(1)}
+  75%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-46px) scale(.9)}
+}
+
+/* dock */
+.dock{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:22px 0 8px;flex-wrap:wrap;
+}
+.pixbtn{
+  position:relative;font-family:var(--disp);font-size:13px;letter-spacing:.06em;
+  background:var(--cream);color:var(--ink);border:2px solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink);padding:13px 20px;border-radius:2px;cursor:pointer;
+  transition:transform .08s,box-shadow .08s,background .2s,color .2s;
+  text-transform:uppercase;line-height:1;
+}
+.pixbtn:hover{background:#fff}
+.pixbtn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.pixbtn.arrow{width:56px;padding:13px 0;font-size:16px}
+.pixbtn.open{background:var(--blue);color:var(--cream);min-width:190px}
+.pixbtn.open:hover{background:#001ee6}
+.pixbtn.open b{display:block;font-size:11px;letter-spacing:.14em;margin-top:4px;opacity:.85}
+.pixbtn.open.is-ready{background:var(--lime);color:var(--ink)}
+.ticks{display:flex;gap:5px;align-items:center;justify-content:center;padding:2px 0 18px}
+.ticks i{
+  width:17px;height:5px;background:rgba(15,13,23,.22);border-radius:1px;
+  transition:background .3s,transform .3s;
+}
+.ticks i.on{background:var(--blue)}
+.ticks i.now{background:var(--ink);transform:scaleY(1.8)}
+
+/* ============================================================
+   5. OUTRO
+   ============================================================ */
+.outro{max-width:var(--max);margin:clamp(20px,4vw,50px) auto 0;padding:0 var(--pad) 40px;position:relative}
+.outro-top{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  border-top:1px solid var(--line);padding-top:26px;flex-wrap:wrap;
+}
+.outro-mid{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-top:26px;flex-wrap:wrap}
+.lead{
+  margin:0;font-family:var(--disp);font-size:clamp(20px,2.6vw,38px);line-height:1.12;
+  letter-spacing:-.02em;text-transform:uppercase;max-width:16ch;
+}
+.lead em{font-style:normal;color:var(--blue)}
+.letterbtn{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--disp);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--magenta);color:var(--ink);border:2px solid var(--ink);
+  box-shadow:5px 5px 0 var(--ink);padding:14px 20px;cursor:pointer;transform:rotate(-1.2deg);
+  transition:transform .12s,box-shadow .12s;
+}
+.letterbtn:hover{transform:rotate(-1.2deg) translate(-1px,-2px);box-shadow:7px 8px 0 var(--ink)}
+.letterbtn:active{transform:rotate(-1.2deg) translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.starburst{position:relative;width:clamp(120px,13vw,168px);aspect-ratio:1}
+.starburst svg{position:absolute;inset:0;width:100%;height:100%}
+.starburst span{
+  position:absolute;inset:0;display:grid;place-items:center;padding:18%;
+  font-family:var(--mono);font-size:clamp(7px,.72vw,9.5px);letter-spacing:.06em;
+  text-align:center;line-height:1.5;text-transform:uppercase;
+}
+.barcode{
+  margin-left:auto;background:var(--magenta);padding:10px 14px 8px;width:clamp(150px,17vw,208px);
+  transform:rotate(4deg);border:1px solid rgba(15,13,23,.35);
+}
+.barcode .b1{font-family:var(--mono);font-size:8px;letter-spacing:.08em;display:flex;justify-content:space-between}
+.barcode .bars{display:flex;align-items:flex-end;gap:1.5px;height:26px;margin-top:6px}
+.barcode .bars i{display:block;background:var(--ink);height:100%}
+.colophon{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-top:34px;padding-top:14px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(15,13,23,.72);
+}
+.keepgrow{
+  display:flex;align-items:center;gap:10px;font-family:var(--disp);font-size:11px;
+  background:var(--lime);border-radius:50%;padding:16px 22px;transform:rotate(-4deg);
+  width:fit-content;
+}
+.keepgrow svg{width:14px;height:14px}
+
+@media (max-width:640px){
+  .stage{height:470px}
+  .outro-mid{gap:18px}
+  .barcode{margin-left:0}
+  .dock{gap:9px;padding:16px 0 4px}
+  .pixbtn{padding:12px 14px;font-size:12px}
+  .pixbtn.arrow{width:48px}
+  .pixbtn.open{min-width:0;flex:1;max-width:210px}
+  .ticks{padding-bottom:14px}
+}
+
+/* ============================================================
+   6. MODAL (Figma-style selection)
+   ============================================================ */
+.modal,.letter{
+  position:fixed;inset:0;z-index:500;display:grid;place-items:center;
+  padding:clamp(12px,3vw,40px);
+  opacity:0;pointer-events:none;transition:opacity .26s var(--ease);
+}
+.modal.is-on,.letter.is-on{opacity:1;pointer-events:auto}
+.dim{position:absolute;inset:0;background:rgba(16,12,30,.66);backdrop-filter:blur(5px)}
+.sheet-wrap{
+  position:relative;width:min(1000px,94vw);max-height:92vh;display:flex;
+  transform:translateY(16px) scale(.985);transition:transform .34s var(--ease);
+}
+.modal.is-on .sheet-wrap{transform:none}
+.sheet{
+  position:relative;width:100%;background:var(--cream);outline:1.5px solid var(--blue);
+  display:grid;grid-template-columns:1.02fr .98fr;overflow:auto;overscroll-behavior:contain;
+  box-shadow:12px 12px 0 rgba(0,34,255,.32);
+}
+.sheet-wrap .handle{position:absolute;width:9px;height:9px;background:var(--cream);border:1.5px solid var(--blue);z-index:8}
+.sheet-wrap .handle.tl{left:-5px;top:-5px}.sheet-wrap .handle.tr{right:-5px;top:-5px}
+.sheet-wrap .handle.bl{left:-5px;bottom:-5px}.sheet-wrap .handle.br{right:-5px;bottom:-5px}
+.sheet-wrap .selabel{
+  position:absolute;left:0;top:-22px;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:.12em;color:var(--blue);text-transform:uppercase;
+}
+.sheet-wrap .close,.letter .close{
+  position:absolute;right:12px;top:12px;z-index:9;width:38px;height:38px;padding:0;
+  background:var(--cream);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
+  cursor:pointer;border-radius:2px;display:grid;place-items:center;
+}
+.sheet-wrap .close svg{width:16px;height:16px}
+.sheet-wrap .close:active,.letter .close:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.media-wrap{
+  position:relative;background:var(--paper-2);border-right:1px solid var(--blue);
+  padding:clamp(14px,2vw,24px);display:block;
+}
+.media{position:relative;width:100%;aspect-ratio:1/1;background:var(--paper-2);overflow:hidden;outline:1px solid var(--blue)}
+.media::after{
+  content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.10;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23m)' opacity='0.65'/%3E%3C/svg%3E");
+}
+.media img,.media video{width:100%;height:100%;object-fit:cover;display:block}
+.ph-svg{width:100%;height:100%;display:block}
+.media .slotlabel{
+  display:block;margin-top:8px;font-family:var(--mono);font-size:8.5px;
+  letter-spacing:.12em;color:var(--blue);text-transform:uppercase;
+}
+.mtext{padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;position:relative;overflow:hidden}
+
+.mrow{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.mnum{font-family:var(--disp);font-size:clamp(38px,5vw,62px);line-height:.8;color:var(--blue);letter-spacing:-.03em}
+.mmon{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.mtext h2{
+  margin:18px 0 10px;font-family:var(--sans);font-weight:900;font-size:clamp(22px,2.3vw,30px);
+  letter-spacing:-.02em;line-height:1.3;
+}
+.mtext .note{margin:0 0 18px;font-size:clamp(14.5px,1.15vw,16px);line-height:2;color:rgba(15,13,23,.86);max-width:32ch}
+.mtext .memo{
+  margin:auto 0 0;padding:18px 0 6px;font-family:var(--hand);font-size:clamp(20px,1.75vw,26px);
+  font-weight:700;line-height:1.55;color:#221b33;max-width:26ch;position:relative;
+}
+.mtext .memo::before{
+  content:"★";position:absolute;left:-16px;top:12px;font-size:10px;color:var(--blue);
+}
+.mtext .memo b{font-weight:400;background:linear-gradient(transparent 62%,rgba(212,255,42,.85) 62%,rgba(212,255,42,.85) 92%,transparent 92%)}
+.mtext .slotnote{
+  margin-top:14px;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;
+  color:rgba(15,13,23,.5);border-top:1px dashed var(--line);padding-top:12px;
+}
+.mfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.mfoot button{
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  background:none;border:1px solid rgba(15,13,23,.4);padding:8px 10px;cursor:pointer;border-radius:2px;
+  transition:background .18s,color .18s,border-color .18s;
+}
+.mfoot button:hover{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.mfoot .idx{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:rgba(15,13,23,.55)}
+@media (max-width:860px){
+  .modal{padding:12px}
+  .sheet-wrap{width:100%;max-height:100%}
+  .sheet{grid-template-columns:1fr;width:100%;max-height:calc(100vh - 24px)}
+  .media-wrap{border-right:0;border-bottom:1px solid var(--blue);padding:14px}
+  .media{aspect-ratio:4/3}
+  .mtext{padding:22px}
+  .mtext .memo{font-size:21px}
+  .sheet-wrap .close{right:10px;top:10px}
+  .sheet-wrap .selabel{display:none}
+}
+
+/* ============================================================
+   7. LETTER
+   ============================================================ */
+.letter .stage-l{position:relative;width:min(580px,92vw);display:grid;place-items:center}
+.letter .close{position:absolute;right:-6px;top:-6px;z-index:9;width:40px;height:40px;padding:0;display:grid;place-items:center;
+  background:var(--cream);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);cursor:pointer;border-radius:2px}
+.env{
+  width:100%;max-width:min(560px,88vw);cursor:pointer;
+  transition:opacity .5s var(--ease),transform .5s var(--ease);
+  filter:drop-shadow(10px 10px 0 rgba(0,34,255,.35));
+}
+.letter[data-state="open"] .env{opacity:0;transform:scale(.92);pointer-events:none;position:absolute}
+.envsvg{width:100%;height:auto}
+.env-flap{transform-box:fill-box;transform-origin:top center;transition:transform .85s cubic-bezier(.5,-.1,.3,1.1)}
+.letter[data-state="open"] .env-flap{transform:rotateX(-172deg)}
+.env-hint{
+  text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;margin-top:16px;color:rgba(255,247,239,.88);
+  animation:blink 2.4s ease-in-out infinite;
+}
+@keyframes blink{0%,100%{opacity:.45}50%{opacity:1}}
+.lettercard{
+  position:relative;width:min(560px,92vw);background:var(--cream);
+  border:2px solid var(--ink);box-shadow:10px 10px 0 rgba(255,68,204,.55);
+  padding:clamp(24px,4vw,42px) clamp(22px,4vw,40px);
+  opacity:0;transform:translateY(20px) scale(.96);pointer-events:none;
+  transition:opacity .5s var(--ease) .18s,transform .5s var(--ease) .18s;
+  max-height:86vh;overflow:auto;
+}
+.letter[data-state="open"] .lettercard{opacity:1;transform:none;pointer-events:auto;position:relative}
+.letter[data-state="closed"] .lettercard{position:absolute}
+.lc-tape{
+  position:absolute;left:50%;top:-13px;transform:translateX(-50%) rotate(-1.5deg);
+  width:120px;height:24px;background:rgba(212,255,42,.85);border:1px solid rgba(15,13,23,.25);
+}
+.lc-head{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:rgba(15,13,23,.6)}
+.lc-to{font-family:var(--hand);font-size:clamp(21px,2.5vw,27px);font-weight:700;margin:10px 0 18px}
+.lc-body{font-family:var(--hand);font-size:clamp(19px,2.1vw,24px);line-height:1.8;color:#1b1626}
+.lc-body p{margin:0 0 14px}
+.lc-sign{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;gap:12px}
+.lc-sign .hand{font-family:var(--hand);font-size:20px}
+.lc-actions{display:flex;gap:10px;margin-top:20px;border-top:1px dashed var(--line);padding-top:14px}
+.lc-actions button{
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:none;
+  border:1px solid rgba(15,13,23,.4);padding:8px 10px;cursor:pointer;border-radius:2px;
+}
+.lc-actions button:hover{background:var(--ink);color:var(--cream)}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============================== SVG DEFS ============================== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-star" viewBox="0 0 40 40">
+      <path d="M20.5 2.4 24.4 14.1 36.4 14.4 26.8 21.6 30.3 33.6 20.4 27 10.4 33.9 13.7 21.7 4.1 14.6 16.2 14.2Z"
+            fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-daisy" viewBox="0 0 100 100">
+      <g fill="#fff7ef" stroke="#0f0d17" stroke-width="2.4" stroke-linejoin="round">
+        <ellipse cx="50" cy="17" rx="9" ry="14"/>
+        <ellipse cx="74" cy="27" rx="9" ry="14" transform="rotate(45 74 27)"/>
+        <ellipse cx="83" cy="50" rx="9" ry="14" transform="rotate(90 83 50)"/>
+        <ellipse cx="74" cy="73" rx="9" ry="14" transform="rotate(135 74 73)"/>
+        <ellipse cx="50" cy="83" rx="9" ry="14"/>
+        <ellipse cx="26" cy="73" rx="9" ry="14" transform="rotate(45 26 73)"/>
+        <ellipse cx="17" cy="50" rx="9" ry="14" transform="rotate(90 17 50)"/>
+        <ellipse cx="26" cy="27" rx="9" ry="14" transform="rotate(135 26 27)"/>
+      </g>
+      <circle cx="50" cy="50" r="19" fill="#0f0d17"/>
+      <circle cx="43" cy="47" r="2.4" fill="#d4ff2a"/>
+      <circle cx="57" cy="47" r="2.4" fill="#d4ff2a"/>
+      <path d="M42 56c3 4 13 4 16 0" fill="none" stroke="#d4ff2a" stroke-width="2.4" stroke-linecap="round"/>
+      <g stroke="#0f0d17" stroke-width="2.2" stroke-linecap="round">
+        <path d="M30 50 8 44"/><path d="M70 50 92 44"/>
+        <path d="M50 69 46 92"/><path d="M50 69 58 92"/>
+      </g>
+    </symbol>
+    <symbol id="i-burst" viewBox="0 0 100 100">
+      <path d="M50 1 55 12 64 5 65 18 76 14 72 26 85 27 77 37 89 43 78 49 87 59 74 61 78 73 65 71 64 84 54 77 49 91 45 77 34 84 33 71 20 73 24 61 11 59 20 49 9 43 21 37 13 27 26 26 22 14 33 18 34 5 43 12Z"
+            fill="none" stroke="#0f0d17" stroke-width="1.6" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 20 18">
+      <path d="M10 16.4 2.7 9.2A4.6 4.6 0 0 1 9.4 2.7L10 3.4l.6-.7a4.6 4.6 0 0 1 6.7 6.5Z" fill="#ff44cc" stroke="#0f0d17" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.4" fill="none" stroke="#0f0d17" stroke-width="1.6"/>
+      <circle cx="9" cy="10" r="1.1" fill="#0f0d17"/><circle cx="15" cy="10" r="1.1" fill="#0f0d17"/>
+      <path d="M8 14c1.6 2 6.4 2 8 0" fill="none" stroke="#0f0d17" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3.2" fill="#0f0d17"/>
+      <g fill="none" stroke="#0f0d17" stroke-width="1.5">
+        <circle cx="12" cy="6" r="2.6"/><circle cx="17.2" cy="9" r="2.6"/><circle cx="17.2" cy="15" r="2.6"/>
+        <circle cx="12" cy="18" r="2.6"/><circle cx="6.8" cy="15" r="2.6"/><circle cx="6.8" cy="9" r="2.6"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ============================== TOP ============================== -->
+<header class="top">
+  <a class="brand" href="#top">US<b>*</b><i>//</i>365</a>
+  <nav class="nav">
+    <a href="#walk">12 Months</a>
+    <button type="button" id="navLetter">The Letter</button>
+    <span class="navyear">Season 01 · 2026</span>
+  </nav>
+</header>
+
+<!-- ============================== HERO ============================== -->
+<section class="hero" id="top">
+  <div class="hero-head">
+    <h1 class="display">
+      <span class="row"><span class="ink">1ST</span> <span class="blue slash">//</span> <span class="blue">DEC 31</span></span>
+      <span class="row ink">ANNIVERSARY</span>
+    </h1>
+    <div class="badge badge-lime" aria-hidden="true">
+      <span class="bt">Thank you!</span>
+      <svg class="daisy" viewBox="0 0 100 100"><use href="#i-daisy"/></svg>
+      <span class="bb">FOR 365 DAYS<br>OF US*</span>
+    </div>
+    <span class="star s1"><svg viewBox="0 0 40 40"><use href="#i-star"/></svg></span>
+    <span class="star s2"><svg viewBox="0 0 40 40"><use href="#i-star"/></svg></span>
+  </div>
+
+  <div class="hero-foot">
+    <div class="badge-magenta" aria-hidden="true">
+      365 DAYS<br>12 MOMENTS<br>OF MEMORIES
+      <span class="st"><svg viewBox="0 0 40 40"><use href="#i-star"/></svg></span>
+    </div>
+    <div>
+      <p class="intro">
+        12월 31일, 우리의 첫 1주년. 1월부터 12월까지 같이 걸어온 길을 오늘은 <b>한 걸음씩 다시 걸어보려고</b> 해요.
+        화살표로 걷고, 달에 도착하면 <span class="u">열기</span>를 눌러 그 달의 사진과 이야기를 꺼내 주세요.
+        마지막 12월에는 편지 한 장이 기다리고 있습니다.
+      </p>
+      <ul class="keys">
+        <li><kbd>←</kbd><kbd>→</kbd> 걷기</li>
+        <li><kbd>SPACE</kbd> 열기</li>
+        <li>카드 클릭 = 그 달로 이동</li>
+      </ul>
+    </div>
+    <div class="starburst" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><use href="#i-burst"/></svg>
+      <span>The best<br>is yet<br>to come!</span>
+    </div>
+  </div>
+  <span class="star s3"><svg viewBox="0 0 40 40"><use href="#i-star"/></svg></span>
+  <span class="star s4"><svg viewBox="0 0 40 40"><use href="#i-star"/></svg></span>
+</section>
+
+<!-- ============================== WALK ============================== -->
+<section class="walk" id="walk">
+  <div class="walk-head">
+    <div class="wh-l">
+      <span class="tagchip">Memory Walk</span>
+      <span class="mono">01 JAN → 12 DEC / 365 DAYS</span>
+    </div>
+    <div class="wh-r">
+      <span class="mono hudnow">NOW AT <b id="hudNow">01 JAN</b></span>
+      <span class="hudcount"><b id="hudCount">0</b>/12 OPENED</span>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="world" id="world">
+      <svg class="path-svg" id="pathSvg" aria-hidden="true">
+        <path class="path-base" id="pathBase" d=""/>
+        <path class="path-prog" id="pathProg" d=""/>
+        <g id="pathDots"></g>
+      </svg>
+      <div class="pins" id="pins"></div>
+      <div class="chars" id="chars"></div>
+      <div class="fx" id="fx"></div>
+    </div>
+    <div class="stage-hint" id="stageHint">← → 로 걷기 · 도착하면 OPEN</div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="dock">
+    <button class="pixbtn arrow" id="btnL" type="button" aria-label="왼쪽으로 걷기">←</button>
+    <button class="pixbtn open" id="btnOpen" type="button">OPEN<b id="btnOpenSub">01 JAN</b></button>
+    <button class="pixbtn arrow" id="btnR" type="button" aria-label="오른쪽으로 걷기">→</button>
+  </div>
+  <div class="ticks" id="ticks" aria-hidden="true"></div>
+</section>
+
+<!-- ============================== OUTRO ============================== -->
+<section class="outro">
+  <div class="outro-top">
+    <div class="keepgrow">
+      KEEP GROWING!
+      <svg viewBox="0 0 24 24"><use href="#i-smile"/></svg>
+      <svg viewBox="0 0 24 24"><use href="#i-flower"/></svg>
+    </div>
+    <div class="barcode" aria-hidden="true">
+      <div class="b1"><span>1ST ANNIVERSARY</span><span>2026</span></div>
+      <div class="bars" id="bars"></div>
+      <div class="b1" style="margin-top:4px"><span>ALL RIGHTS RESERVED</span><span>12·31</span></div>
+    </div>
+  </div>
+
+  <div class="outro-mid">
+    <p class="lead">같이 걸어온<br><em>365</em>일,<br>앞으로의<br>365일.</p>
+    <div style="display:flex;flex-direction:column;gap:14px;align-items:flex-start;max-width:34ch">
+      <p style="margin:0;font-size:14px;line-height:1.95;color:rgba(15,13,23,.82)">
+        편지는 언제든 다시 열어볼 수 있어요. 12월의 카드 옆, 혹은 아래 버튼에서.
+      </p>
+      <button class="letterbtn" id="btnLetter" type="button">
+        <svg viewBox="0 0 20 18" width="16" height="15" style="flex:0 0 auto"><use href="#i-heart"/></svg>
+        Read the letter
+      </button>
+    </div>
+    <div class="starburst" style="width:clamp(110px,11vw,150px)" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><use href="#i-burst"/></svg>
+      <span>See you<br>next<br>year ★</span>
+    </div>
+  </div>
+
+  <div class="colophon">
+    <span>MADE FOR TWO · DEC 31, 2026</span>
+    <span>12 MOMENTS · 1 YEAR · 1 LITTLE GAME</span>
+  </div>
+</section>
+
+<!-- ============================== MODAL ============================== -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="dim" data-close></div>
+  <div class="sheet-wrap">
+    <span class="handle tl"></span><span class="handle tr"></span>
+    <span class="handle bl"></span><span class="handle br"></span>
+    <span class="selabel" id="mSel">FRAME · MOMENT 01</span>
+    <button class="close" id="mClose" type="button" aria-label="닫기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" stroke="#0f0d17" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <div class="media-wrap">
+        <div class="media" id="mMedia"></div>
+        <span class="slotlabel" id="mSlot">PHOTO SLOT 01 · 1240 × 1240</span>
+      </div>
+      <div class="mtext">
+        <div class="mrow"><span class="mnum" id="mNum">01</span><span class="mmon" id="mMon">JAN / 1월</span></div>
+        <h2 id="mTitle">첫 만남</h2>
+        <p class="note" id="mNote"></p>
+        <p class="memo" id="mMemo"></p>
+        <div class="slotnote" id="mSlotNote"></div>
+        <div class="mfoot">
+          <button type="button" id="mPrev">← PREV</button>
+          <span class="idx" id="mIdx">MOMENT 01 / 12</span>
+          <button type="button" id="mNext">NEXT →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================== LETTER ============================== -->
+<div class="letter" id="letter" data-state="closed" aria-hidden="true">
+  <div class="dim" data-lclose></div>
+  <div class="stage-l">
+    <button class="close lclose" id="lClose" type="button" aria-label="닫기">
+      <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><path d="M5 5 19 19M19 5 5 19" stroke="#0f0d17" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+    </button>
+
+    <div class="env" id="env" role="dialog" aria-modal="true" aria-label="1주년 편지 봉투">
+      <svg class="envsvg" viewBox="0 0 560 400" aria-hidden="true">
+        <rect x="14" y="66" width="532" height="300" fill="#fff7ef" stroke="#0f0d17" stroke-width="3"/>
+        <path d="M14 366 L280 226 L546 366" fill="#f6ecdd" stroke="#0f0d17" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M14 66 L244 226 M546 66 L316 226" fill="none" stroke="#0f0d17" stroke-width="1.6" opacity=".35"/>
+        <g class="env-flap">
+          <path d="M14 66 H546 L280 240 Z" fill="#d6caef" stroke="#0f0d17" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+        <g transform="rotate(-11 106 132)" opacity=".85">
+          <circle cx="106" cy="132" r="40" fill="none" stroke="#0f0d17" stroke-width="1.8"/>
+          <circle cx="106" cy="132" r="33" fill="none" stroke="#0f0d17" stroke-width="1"/>
+          <text x="106" y="128" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="13" fill="#0f0d17">1ST</text>
+          <text x="106" y="144" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" letter-spacing="1" fill="#0f0d17">12·31</text>
+        </g>
+        <rect x="462" y="84" width="62" height="72" fill="#d4ff2a" stroke="#0f0d17" stroke-width="2"/>
+        <g transform="translate(493 112)">
+          <path d="M0 -13 3 -4 12 -4 5 1.6 7.6 11 0 5.6 -7.6 11 -5 1.6 -12 -4 -3 -4Z" fill="#0f0d17"/>
+        </g>
+        <text x="493" y="146" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" letter-spacing="1" fill="#0f0d17">365</text>
+        <text x="280" y="344" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" letter-spacing="2.6" fill="#0f0d17">TO. MY FAVORITE PERSON</text>
+        <g>
+          <circle cx="280" cy="240" r="29" fill="#ff44cc" stroke="#0f0d17" stroke-width="2.6"/>
+          <circle cx="280" cy="240" r="23" fill="none" stroke="#0f0d17" stroke-width="1" opacity=".45"/>
+          <text x="280" y="251" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="26" fill="#0f0d17">1</text>
+        </g>
+      </svg>
+      <p class="env-hint">Click the envelope to open</p>
+    </div>
+
+    <article class="lettercard" id="lettercard" aria-label="1주년 편지">
+      <div class="lc-tape" aria-hidden="true"></div>
+      <div class="lc-head">1st anniversary · dec 31, 2026</div>
+      <div class="lc-to">To. 나의 가장 좋아하는 사람</div>
+
+      <!-- ▼▼▼ 편지 본문 교체 위치 ▼▼▼ -->
+      <div class="lc-body">
+        <p>1년 전 오늘, 우리는 서로에 대해 아무것도 모른 채 시작했어요.</p>
+        <p>그 사이에 참 많은 날이 있었죠. 웃긴 일에 한참을 웃고, 사소한 일로 삐졌다가, 결국엔 또 손을 잡고.</p>
+        <p>고마워요. 별일 아닌 하루들을 별일 있게 만들어 줘서.</p>
+        <p>내년의 12월 31일에도, 그다음 해에도 같이 걸어요. 그때도 지금처럼, 반 박자 늦게 따라갈게요.</p>
+        <p style="margin-bottom:0">— 늘 고마운 마음으로, 2026. 12. 31.</p>
+      </div>
+      <!-- ▲▲▲ 편지 본문 교체 위치 ▲▲▲ -->
+
+      <div class="lc-sign">
+        <span class="hand">P.S. 다음 365일도 잘 부탁해요.</span>
+        <span class="lc-head">№ 01 / 01</span>
+      </div>
+      <div class="lc-actions">
+        <button type="button" id="lAgain">다시 봉투 보기</button>
+        <button type="button" id="lClose2">닫기</button>
+      </div>
+    </article>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   1. DATA — 여기만 고치면 됩니다
+   ---------------------------------------------------------------------------
+   각 달의 media 에 사진 또는 영상 경로를 넣으세요.
+     사진 : media:'photos/01.jpg',   mediaType:'image'
+     영상 : media:'videos/01.mp4',   mediaType:'video', poster:'photos/01.jpg'
+     비움 : media:''  → 예쁜 자리표시가 나옵니다.
+   poster 는 영상 썸네일(선택).
+   ========================================================================== */
+const MONTHS = [
+  { num:'01', mon:'JAN', kor:'1월', title:'첫 만남',
+    note:'겨울 끝의 어느 날, 처음 인사를 건넸던 순간. 그때는 이렇게 오래 같이 걸을 줄 몰랐어요.',
+    memo:'그날의 인사, 아직도 <b>그 자리</b>에 서 있어요.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'02', mon:'FEB', kor:'2월', title:'겨울의 끝',
+    note:'아직 손이 시렸던 밤. 같이 걷는 길이 조금씩 익숙해지던 때였어요.', memo:'손 시린 날엔 주머니에 손을 넣고 걸었죠.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'03', mon:'MAR', kor:'3월', title:'첫 꽃',
+    note:'가장 먼저 핀 꽃 앞에서 한참을 서 있었던 날. 사진엔 꽃만 남았지만요.', memo:'꽃보다 <b>너를</b> 더 많이 봤어요.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'04', mon:'APR', kor:'4월', title:'소소한 데이트',
+    note:'별일 없는 하루가 제일 좋았던 달. 커피 두 잔, 산책, 그리고 늦은 저녁.', memo:'별일 없는 하루가 제일 오래 남더라고요.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'05', mon:'MAY', kor:'5월', title:'첫 여행',
+    note:'처음 같이 떠난 여행. 짐은 많았고 계획은 없었지만, 전부 좋았어요.', memo:'계획 없던 여행이 제일 잘 굴러갔어요.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'06', mon:'JUN', kor:'6월', title:'비 오는 날',
+    note:'우산 하나를 나눠 쓰고 반쯤 젖은 채로 웃던 날. 그날 비가 참 좋았어요.', memo:'비 맞아도 웃겼던 날.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'07', mon:'JUL', kor:'7월', title:'여름밤',
+    note:'선선해질 때까지 걷다가, 결국 편의점 앞에서 아이스크림을 먹었던 밤.', memo:'아이스크림이 녹기 전에 다 먹기 대결.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'08', mon:'AUG', kor:'8월', title:'바다',
+    note:'눈이 시릴 만큼 반짝이던 물빛. 발만 담그고도 한참을 놀았어요.', memo:'발끝만 담갔는데 다 놀았어요.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'09', mon:'SEP', kor:'9월', title:'가을의 시작',
+    note:'바람이 바뀌는 걸 제일 먼저 알려준 달. 얇은 겉옷을 챙기던 서로의 손.', memo:'바람이 바뀌면 제일 먼저 알려주기.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'10', mon:'OCT', kor:'10월', title:'단풍',
+    note:'붉게 물든 길을 한참 걸었던 날. 예쁘다고 말하느라 사진을 덜 찍었어요.', memo:'사진보다 예뻤던 길.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'11', mon:'NOV', kor:'11월', title:'포근한 자리',
+    note:'바깥은 추웠고 방은 따뜻했던 달. 아무것도 안 하고 같이 있던 시간.', memo:'아무것도 안 해도 좋았던 시간.',
+    media:'', mediaType:'image', poster:'' },
+
+  { num:'12', mon:'DEC', kor:'12월', title:'1주년',
+    note:'365일을 지나 여기까지. 오늘은 이 길의 끝에서 편지 한 장을 준비했어요.', memo:'여기까지 걸어온 <b>우리</b>에게.',
+    media:'', mediaType:'image', poster:'' }
+];
+
+/* 픽셀 캐릭터 (2프레임) — 생성된 데이터 */
+const ART = {"c1":{"pal":{"H":"#1f1a2e","S":"#ffd8c0","s":"#e4a48c","E":"#130f1c","B":"#ff8ab2","T":"#0022ff","t":"#1430e8","W":"#fff7ef","P":"#fff7ef","K":"#130f1c","L":"#d4ff2a","M":"#ff44cc"},"f":[["........HHHHHHH.......","......HHHHHHHHHHH.....","....HHHHHHHHHHHHHHH...","...HHHHHHHHHHHHHHHHH..","...HHHHHHHHHHHHHHHHH..","..HHHHHHHHHHHHHHHHHHH.","..HHHHHHHHHHHHHHHHHHH.","..HHHHHHHHHHHHHHHHHHH.","..HHHHSSHSSHSSHSSHHHH.","..HHHSSEESSSSSEESSHHH.","..HHHSSEESSSSSEESSHHH.","..HHHBSSSSSSSSSSSBHHH.","..HHHSSSSSssSSSSSSHHH.","....HSSSSSSSSSSSSSH...",".....HHSSSSSSSSSHH....","..TTTTTTWWWWWWTTTTTT..","..TTTTTTTTTTTLTTTTTT..","..TTTTTTTTTTLTLTTTTT..","..TTTTTTTTTTTLTTTTTT..","..TTTTTTTTTTTTTTTTTT..","..SSSTTTTTTTTTTTTSSS..","..SSSttttttttttttSSS..","......PPPP..PPPP......","......PPPP..PPPP......","......PPPP..KKKKK.....",".....KKKKK..KKKKK.....",".....KKKKK............",".....LLLLL............"],["........HHHHHHH.......","......HHHHHHHHHHH.....","....HHHHHHHHHHHHHHH...","...HHHHHHHHHHHHHHHHH..","...HHHHHHHHHHHHHHHHH..","..HHHHHHHHHHHHHHHHHHH.","..HHHHHHHHHHHHHHHHHHH.","..HHHHHHHHHHHHHHHHHHH.","..HHHHSSHSSHSSHSSHHHH.","..HHHSSEESSSSSEESSHHH.","..HHHSSEESSSSSEESSHHH.","..HHHBSSSSSSSSSSSBHHH.","..HHHSSSSSssSSSSSSHHH.","....HSSSSSSSSSSSSSH...",".....HHSSSSSSSSSHH....","..TTTTTTWWWWWWTTTTTT..","..TTTTTTTTTTTLTTTTTT..","..TTTTTTTTTTLTLTTTTT..","..TTTTTTTTTTTLTTTTTT..","..TTTTTTTTTTTTTTTTTT..","..SSSTTTTTTTTTTTTSSS..","..SSSttttttttttttSSS..","......PPPP..PPPP......","......PPPP..PPPP......",".....KKKKK..PPPP......",".....LLLLL..KKKKK.....","............KKKKK.....","............LLLLL....."]]},"c2":{"pal":{"H":"#3a2436","S":"#ffdec9","s":"#e4a48c","E":"#130f1c","B":"#ff8ab2","C":"#fff7ef","c":"#e2d5c5","M":"#ff44cc","m":"#ce2aa0","K":"#130f1c","L":"#d4ff2a","T":"#ff44cc"},"f":[[".........MMMmm......","......MMMMMMMMMM....","....MMMMMMMMMMMMM...","...mmmMMMMMMMMMMmm..","...HHHHHHHHHHHHHHH..","...HHHHHHHHHHHHHHH..","...HHHHHHHHHHHHHHH..","...HHHSSSSSSSSSHHH..","...HHSEESSSSEESSHH..","...HHSEESSSSEESSHH..","...HBSSSSSSSSSSSBH..","...HHSSSSMMSSSSSHH..","...HHSSSSSSSSSSSHH..","....HSSSSSSSSSSSH...","..CCCCCKKKKKKCCCCC..","..CCCCCCCMMCCKCCCC..","..SSccccccccccccSS..","..SS..MMMMMMMM..SS..","......MMMMMMMM......","......MMMMMMMM......",".....MMMMMMMMMM.....",".....MMMmMMmMMM.....",".....MMMmMMmMMM.....","....mmmmmmmmmmmm....",".....KKKK..KKKK.....",".....LLLL..KKKK....."],[".........MMMmm......","......MMMMMMMMMM....","....MMMMMMMMMMMMM...","...mmmMMMMMMMMMMmm..","...HHHHHHHHHHHHHHH..","...HHHHHHHHHHHHHHH..","...HHHHHHHHHHHHHHH..","...HHHSSSSSSSSSHHH..","...HHSEESSSSEESSHH..","...HHSEESSSSEESSHH..","...HBSSSSSSSSSSSBH..","...HHSSSSMMSSSSSHH..","...HHSSSSSSSSSSSHH..","....HSSSSSSSSSSSH...","..CCCCCKKKKKKCCCCC..","..CCCCCCCMMCCKCCCC..","..SSccccccccccccSS..","..SS..MMMMMMMM..SS..","......MMMMMMMM......","......MMMMMMMM......",".....MMMMMMMMMM.....",".....MMMmMMmMMM.....",".....MMMmMMmMMM.....","....mmmmmmmmmmmm....","....KKKK....KKKK....","....KKKK....LLLL...."]]}};
+
+/* ============================================================================
+   2. HELPERS
+   ========================================================================== */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>[...r.querySelectorAll(s)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const NS='http://www.w3.org/2000/svg';
+
+function spriteSVG(frames, pal, w, h, scale){
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  svg.setAttribute('shape-rendering','crispEdges');
+  svg.setAttribute('aria-hidden','true');
+  frames.forEach((rows,fi)=>{
+    const g=document.createElementNS(NS,'g');
+    g.setAttribute('data-frame',String(fi));
+    g.style.display = fi===0 ? '' : 'none';
+    rows.forEach((row,y)=>{
+      let x=0;
+      while(x<row.length){
+        const ch=row[x];
+        if(ch==='.'){x++;continue;}
+        let x2=x+1;
+        while(x2<row.length && row[x2]===ch) x2++;
+        const r=document.createElementNS(NS,'rect');
+        r.setAttribute('x',x); r.setAttribute('y',y);
+        r.setAttribute('width',x2-x); r.setAttribute('height',1);
+        r.setAttribute('fill',pal[ch]||'#000');
+        g.appendChild(r);
+        x=x2;
+      }
+    });
+    svg.appendChild(g);
+  });
+  return svg;
+}
+
+function slotPH(i){
+  const m=MONTHS[i];
+  return `<svg class="ph-svg" viewBox="0 0 120 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <rect width="120" height="120" fill="#d6caef"/>
+    <rect x="4.5" y="4.5" width="111" height="111" fill="none" stroke="#0022ff" stroke-width="0.8" stroke-dasharray="4 4"/>
+    <g stroke="#0022ff" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="47" y="45" width="26" height="19" rx="2.4"/>
+      <path d="M52.5 45 l2-3.2 h11 l2 3.2"/>
+      <circle cx="60" cy="54.5" r="5.4"/>
+    </g>
+    <text x="60" y="84" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="20" fill="#0022ff">${m.num}</text>
+    <text x="60" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="5.2" letter-spacing="1.1" fill="#0f0d17" opacity=".62">PHOTO · 사진 자리</text>
+  </svg>`;
+}
+
+function phSVG(i){
+  const m=MONTHS[i];
+  const P=[
+    {bg:'#fff7ef',sun:'#0022ff',hill:'#d4ff2a',star:'#ff44cc'},
+    {bg:'#d6caef',sun:'#ff44cc',hill:'#0022ff',star:'#d4ff2a'},
+    {bg:'#fff7ef',sun:'#ff44cc',hill:'#0022ff',star:'#0022ff'},
+    {bg:'#fff7ef',sun:'#0022ff',hill:'#ff44cc',star:'#d4ff2a'},
+    {bg:'#d4ff2a',sun:'#0022ff',hill:'#fff7ef',star:'#ff44cc'},
+    {bg:'#d6caef',sun:'#0022ff',hill:'#ff44cc',star:'#d4ff2a'},
+    {bg:'#fff7ef',sun:'#ff44cc',hill:'#d4ff2a',star:'#0022ff'},
+    {bg:'#d4ff2a',sun:'#0022ff',hill:'#ff44cc',star:'#0022ff'},
+    {bg:'#d6caef',sun:'#ff44cc',hill:'#d4ff2a',star:'#0022ff'},
+    {bg:'#fff7ef',sun:'#0022ff',hill:'#ff44cc',star:'#d4ff2a'},
+    {bg:'#d6caef',sun:'#d4ff2a',hill:'#0022ff',star:'#ff44cc'},
+    {bg:'#fff7ef',sun:'#0022ff',hill:'#d4ff2a',star:'#ff44cc'}
+  ][i%12];
+  const cx=[76,86,74,82,80,84][i%6], cy=[44,40,36,46,42,38][(i+2)%6], r=[24,21,26,23,25,20][(i+1)%6];
+  const hy=108+(i%3)*5;
+  const star=(x,y,sz)=>`<path d="M${x} ${y-sz} L${x+sz*.32} ${y-sz*.3} L${x+sz} ${y-sz*.15} L${x+sz*.42} ${y+sz*.2} L${x+sz*.6} ${y+sz} L${x} ${y+sz*.5} L${x-sz*.6} ${y+sz} L${x-sz*.42} ${y+sz*.2} L${x-sz} ${y-sz*.15} L${x-sz*.32} ${y-sz*.3}Z" fill="${P.star}"/>`;
+  return `<svg class="ph-svg" viewBox="0 0 120 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="120" height="150" fill="${P.bg}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${P.sun}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${P.sun}" stroke-width="1.2" stroke-dasharray="2.5 4" transform="translate(4 5)"/>
+    <path d="M0 ${hy} Q 30 ${hy-18} 62 ${hy-4} T 120 ${hy-11} V150 H0Z" fill="${P.hill}"/>
+    <path d="M0 ${hy} Q 30 ${hy-18} 62 ${hy-4} T 120 ${hy-11}" fill="none" stroke="#0f0d17" stroke-width="1" opacity=".45"/>
+    ${star(20,42,5)}${star(33,27,3.2)}${star(103,72,4)}
+    <text x="9" y="143" font-family="IBM Plex Mono, monospace" font-size="6.2" letter-spacing="1.4" fill="#0f0d17" opacity=".75">PHOTO ${m.num}</text>
+  </svg>`;
+}
+
+/* ============================================================================
+   3. RENDER: cards, paths, characters
+   ========================================================================== */
+const stage=$('#stage'), world=$('#world'), pins=$('#pins'), charsBox=$('#chars'), fx=$('#fx');
+const pathBase=$('#pathBase'), pathProg=$('#pathProg'), pathDots=$('#pathDots'), pathSvg=$('#pathSvg');
+const hudNow=$('#hudNow'), hudCount=$('#hudCount'), ticksBox=$('#ticks');
+
+const N=MONTHS.length;
+let W=0,H=0,SP=300,PADX=200,baseY=280,amp=50,nodes=[],samples=[],L=1,nodeS=[];
+let s=0, followS=0, facing=1, dir=0, autoTween=null, lastAtNode=0, travel=0, booted=false;
+let camX=0, camTarget=0, cw=156, chh=195, SCALE=4, FOLLOW=76, MOBILE=false;
+let modalIndex=0, letterShown=false;
+const opened=new Set();
+
+const PLACE=[
+  {dx:-100,side:'down'},{dx: 102,side:'up'},{dx:-96,side:'down'},{dx: 104,side:'up'},
+  {dx:  98,side:'down'},{dx:-102,side:'up'},{dx: 94,side:'down'},{dx:-98,side:'up'},
+  {dx: 102,side:'down'},{dx:-94,side:'up'},{dx: 100,side:'down'},{dx:-96,side:'up'}
+];
+
+function crPath(pts){
+  let d=`M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[i-1]||pts[i], p1=pts[i], p2=pts[i+1], p3=pts[i+2]||pts[i+1];
+    const c1={x:p1.x+(p2.x-p0.x)/6, y:p1.y+(p2.y-p0.y)/6};
+    const c2={x:p2.x-(p3.x-p1.x)/6, y:p2.y-(p3.y-p1.y)/6};
+    d+=` C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)} ${c2.x.toFixed(1)} ${c2.y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function buildSamples(){
+  samples=[];
+  const push=(x,y)=>{
+    const prev=samples[samples.length-1];
+    const d=prev?Math.hypot(x-prev.x,y-prev.y):0;
+    samples.push({x,y,len:(prev?prev.len:0)+d});
+  };
+  push(nodes[0].x,nodes[0].y);
+  for(let i=0;i<nodes.length-1;i++){
+    const p0=nodes[i-1]||nodes[i], p1=nodes[i], p2=nodes[i+1], p3=nodes[i+2]||nodes[i+1];
+    const c1={x:p1.x+(p2.x-p0.x)/6, y:p1.y+(p2.y-p0.y)/6};
+    const c2={x:p2.x-(p3.x-p1.x)/6, y:p2.y-(p3.y-p1.y)/6};
+    for(let k=1;k<=28;k++){
+      const t=k/28, u=1-t;
+      const x=u*u*u*p1.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*p2.x;
+      const y=u*u*u*p1.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*p2.y;
+      push(x,y);
+    }
+  }
+  L=samples[samples.length-1].len;
+  nodeS=nodes.map(n=>{
+    let best=samples[0], bd=Infinity;
+    for(const sm of samples){ const d=Math.abs(sm.x-n.x); if(d<bd){bd=d;best=sm;} }
+    return best.len;
+  });
+}
+
+function posAt(sv){
+  sv=clamp(sv,0,L);
+  let lo=0,hi=samples.length-1;
+  while(lo<hi){
+    const mid=(lo+hi)>>1;
+    if(samples[mid].len<sv) lo=mid+1; else hi=mid;
+  }
+  const b=samples[lo], a=samples[lo-1]||b;
+  const span=b.len-a.len||1;
+  const t=(sv-a.len)/span;
+  return {x:lerp(a.x,b.x,t), y:lerp(a.y,b.y,t)};
+}
+
+function buildCard(i){
+  const m=MONTHS[i], pl=PLACE[i];
+  const pin=document.createElement('div');
+  pin.className='pin';
+  pin.style.left=nodes[i].x+'px'; pin.style.top=nodes[i].y+'px';
+
+  const tag=document.createElement('div');
+  tag.className='ntag'+(pl.side==='up'?' tag-under':' tag-over');
+  const dx = MOBILE ? pl.dx*0.5 : pl.dx;
+  tag.style.left=(dx)+'px';
+  tag.style.top=(pl.side==='up'? (MOBILE?12:16) : (MOBILE?-44:-58))+'px';
+  tag.innerHTML=`<b>${m.num}</b><span>${m.mon}</span>`;
+  pin.appendChild(tag);
+
+  const card=document.createElement('button');
+  card.type='button';
+  card.className='mcard';
+  card.dataset.i=String(i);
+  card.setAttribute('aria-label',`${m.kor} ${m.title} 열기`);
+  let top = pl.side==='up' ? -(chh+(MOBILE?48:64)) : (MOBILE?48:64);
+  top = clamp(nodes[i].y+top, 10, H-chh-10) - nodes[i].y;
+  card.style.width=cw+'px'; card.style.height=chh+'px';
+  card.style.left=(dx-cw/2)+'px';
+  card.style.top=top+'px';
+
+  const inner =
+    (m.media && m.mediaType==='video' && !m.poster
+      ? `<span class="ph"><video src="${m.media}" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video></span>`
+      : m.media
+        ? `<span class="ph"><img src="${m.mediaType==='video'?(m.poster||''):m.media}" alt="${m.kor} 사진"></span>`
+        : `<span class="ph">${phSVG(i)}</span>`);
+
+  card.innerHTML=`
+    <span class="frame">
+      <span class="handle tl"></span><span class="handle tr"></span>
+      <span class="handle bl"></span><span class="handle br"></span>
+      ${inner}
+      <span class="dimtag">${Math.round(cw)} × ${Math.round(chh)}</span>
+      <span class="openedtag">opened ✓</span>
+      <span class="vbadge">▶ video</span>
+    </span>`;
+  if(m.media && m.mediaType==='video') card.classList.add('is-video');
+  card.addEventListener('click',()=>{ walkToNode(i, ()=>openMonth(i)); });
+  pin.appendChild(card);
+  pins.appendChild(pin);
+  return card;
+}
+
+function renderPins(){
+  pins.innerHTML='';
+  MONTHS.forEach((m,i)=>buildCard(i));
+}
+
+function buildChars(){
+  charsBox.innerHTML='';
+  const mk=(art,id)=>{
+    const el=document.createElement('div');
+    el.className='ch'; el.id=id; el.dataset.face='right';
+    el.innerHTML='<span class="shadow"></span><span class="bob"></span>';
+    const bob=$('.bob',el);
+    const svg=spriteSVG(art.f,art.pal,art.f[0][0].length,art.f[0].length);
+    bob.appendChild(svg);
+    charsBox.appendChild(el);
+    return el;
+  };
+  return { c1:mk(ART.c1,'ch1'), c2:mk(ART.c2,'ch2') };
+}
+
+let charEls=null;
+
+function layout(){
+  const sw=stage.clientWidth;
+  const mobile=sw<760;
+  stage.style.height = mobile? '470px' : '560px';
+  H=stage.clientHeight;
+  SP=Math.max(mobile?196:250, Math.min(322, sw*(mobile?0.60:0.235)));
+  PADX=Math.max(sw*0.36,110);
+  W=PADX*2+SP*(N-1);
+  cw=mobile?96:124; chh=Math.round(cw*1.25);
+  MOBILE=mobile; SCALE=mobile?3:4; FOLLOW=SCALE*19;
+  world.style.width=W+'px'; world.style.height=H+'px';
+  pathSvg.setAttribute('width',W); pathSvg.setAttribute('height',H);
+  pathSvg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  baseY=H*(mobile?0.47:0.50); amp=H*(mobile?0.065:0.065);
+  nodes=MONTHS.map((m,i)=>({x:PADX+i*SP, y:baseY+Math.sin(i*1.15+0.5)*amp}));
+  const d=crPath(nodes);
+  pathBase.setAttribute('d',d);
+  pathProg.setAttribute('d',d);
+  buildSamples();
+  pathProg.style.strokeDasharray=`0 ${L+20}`;
+  // node dots
+  pathDots.innerHTML='';
+  nodes.forEach((n,i)=>{
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',n.x); c.setAttribute('cy',n.y); c.setAttribute('r',4.5);
+    c.setAttribute('class','path-node'); c.dataset.node=String(i);
+    pathDots.appendChild(c);
+  });
+  renderPins();
+  if(!charEls) charEls=buildChars();
+  // keep position
+  if(lastAtNode>=0){ s=nodeS[lastAtNode]; }
+  followS=s-facing*FOLLOW;
+  dir=0; autoTween=null;
+  draw();
+  updateHud();
+}
+
+/* ============================================================================
+   4. LOOP
+   ========================================================================== */
+const SPEED=255;
+let prevT=performance.now();
+
+function setFrames(el, moving, dist){
+  const gs=$$('g[data-frame]',el);
+  if(!gs.length)return;
+  const f=moving ? (Math.floor(dist/26)%2) : 0;
+  gs.forEach((g,i)=>{ g.style.display = (i===f)?'':'none'; });
+}
+
+function draw(){
+  if(!charEls) return;
+  const p1=posAt(s);
+  const followTarget=s - facing*FOLLOW;
+  const p2=posAt(followS);
+  if(followS<0) p2.x += followS;
+
+  const SC=SCALE;
+  const h1=ART.c1.f[0].length*SC, w1=ART.c1.f[0][0].length*SC;
+  const h2=ART.c2.f[0].length*SC, w2=ART.c2.f[0][0].length*SC;
+
+  charEls.c1.style.width=w1+'px'; charEls.c1.style.height=h1+'px';
+  charEls.c1.style.left=(p1.x-w1/2)+'px'; charEls.c1.style.top=(p1.y-h1+4)+'px';
+  charEls.c1.dataset.face = facing>0?'right':'left';
+
+  charEls.c2.style.width=w2+'px'; charEls.c2.style.height=h2+'px';
+  charEls.c2.style.left=(p2.x-w2/2)+'px'; charEls.c2.style.top=(p2.y-h2+4)+'px';
+  charEls.c2.dataset.face = facing>0?'right':'left';
+
+  const moving = dir!==0 || !!autoTween;
+  charEls.c1.classList.toggle('is-walk',moving);
+  charEls.c2.classList.toggle('is-walk',moving);
+  setFrames(charEls.c1,moving,travel);
+  setFrames(charEls.c2,moving,travel-30);
+
+  // camera
+  const sw=stage.clientWidth;
+  camTarget=clamp(p1.x-sw*0.42,0,Math.max(0,W-sw));
+  camX=lerp(camX,camTarget,0.14);
+  world.style.transform=`translate3d(${-camX.toFixed(2)}px,0,0)`;
+
+  // progress
+  pathProg.style.strokeDasharray=`${Math.max(0,s-2).toFixed(1)} ${L+20}`;
+
+  // node proximity
+  let near=-1,bd=Infinity;
+  nodeS.forEach((ns,i)=>{ const d=Math.abs(ns-s); if(d<bd){bd=d;near=i;} });
+  const at = bd < Math.min(SP*0.16,42) ? near : -1;
+  if(at!==lastAtNode){ lastAtNode=at; if(at>=0) onArrive(at); }
+  syncHere(at);
+}
+
+function tick(now){
+  const dt=Math.min(0.05,(now-prevT)/1000); prevT=now;
+
+  if(autoTween){
+    autoTween.t+=dt;
+    const k=clamp(autoTween.t/autoTween.dur,0,1);
+    const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    const nx=lerp(autoTween.from,autoTween.to,e);
+    facing = nx>s?1:-1;
+    s=nx;
+    travel+=Math.abs(nx-autoTween.last); autoTween.last=nx;
+    if(k>=1){ const cb=autoTween.cb; autoTween=null; dir=0; if(cb) cb(); }
+  } else if(dir!==0){
+    facing=dir;
+    const ns=clamp(s+dir*SPEED*dt,0,L);
+    travel+=Math.abs(ns-s);
+    s=ns;
+  }
+  followS=lerp(followS,clamp(s-facing*FOLLOW,-160,L+160),Math.min(1,dt*7.5));
+  draw();
+  requestAnimationFrame(tick);
+}
+
+/* ============================================================================
+   5. HUD / ARRIVAL / OPEN
+   ========================================================================== */
+function syncHere(at){
+  $$('.mcard',pins).forEach((c,i)=>{
+    c.classList.toggle('is-here', i===at);
+    c.classList.toggle('is-open', opened.has(i));
+  });
+  $$('.ntag',pins).forEach((t,i)=>{
+    t.classList.toggle('here', i===at);
+  });
+  $$('.path-node',pathDots).forEach((c,i)=>c.classList.toggle('here', i===at));
+}
+
+function updateHud(at){
+  const idx = at!=null && at>=0 ? at : (lastAtNode>=0?lastAtNode:nearestNode());
+  const m=MONTHS[idx]||MONTHS[0];
+  hudNow.textContent=`${m.num} ${m.mon}`;
+  hudCount.textContent=String(opened.size);
+  const b=$('#btnOpen'), sub=$('#btnOpenSub');
+  const here=(lastAtNode>=0);
+  b.classList.toggle('is-ready',here);
+  sub.textContent = here ? (lastAtNode===N-1 ? 'THE LETTER' : `${MONTHS[lastAtNode].num} ${MONTHS[lastAtNode].mon}`) : '걸어서 도착';
+  stageHint.textContent = here
+    ? (lastAtNode===N-1? '도착! OPEN 을 눌러 편지를 열어요' : '도착! OPEN 을 눌러 이 달을 열어요')
+    : '← → 로 걷기 · 도착하면 OPEN';
+  ticksBox.innerHTML=MONTHS.map((_,i)=>
+    `<i class="${opened.has(i)?'on':''} ${i===idx?'now':''}"></i>`).join('');
+}
+
+function nearestNode(){
+  let near=0,bd=Infinity;
+  nodeS.forEach((ns,i)=>{const d=Math.abs(ns-s); if(d<bd){bd=d;near=i;}});
+  return near;
+}
+
+function onArrive(i){
+  hearts();
+  const card=$$('.mcard',pins)[i];
+  if(card) card.classList.add('is-here');
+  updateHud(i);
+  if(i===N-1 && !letterShown){
+    letterShown=true;
+    setTimeout(()=>{ if(!modalOpen()) openLetter(true); },700);
+  }
+}
+
+function hearts(){
+  if(!charEls) return;
+  [charEls.c1,charEls.c2].forEach((el,k)=>{
+    setTimeout(()=>{
+      const p=posAt(k===0?s:followS);
+      const h=document.createElement('div');
+      h.className='heart';
+      h.style.left=(p.x)+'px';
+      h.style.top=(p.y-ART.c1.f[0].length*SCALE-4)+'px';
+      h.innerHTML='<svg viewBox="0 0 20 18"><use href="#i-heart"/></svg>';
+      fx.appendChild(h);
+      setTimeout(()=>h.remove(),1600);
+    }, k*140);
+  });
+}
+
+function walkToNode(i,cb){
+  const target=nodeS[i];
+  autoTween={from:s,to:target,t:0,dur:clamp(Math.abs(target-s)/900,0.25,1.05),last:s,cb};
+  hideToast();
+}
+
+function openMonth(i){
+  const m=MONTHS[i];
+  modalIndex=i;
+  $('#mNum').textContent=m.num;
+  $('#mMon').textContent=`${m.mon} / ${m.kor}`;
+  $('#mTitle').textContent=m.title;
+  $('#mNote').textContent=m.note;
+  $('#mMemo').innerHTML=m.memo||'';
+  $('#mIdx').textContent=`MOMENT ${m.num} / 12`;
+  $('#mSel').textContent=`FRAME · MOMENT ${m.num}`;
+  $('#mSlot').textContent=`${m.media&&m.mediaType==='video'?'VIDEO':'PHOTO'} SLOT ${m.num} · 1240 × 1240`;
+  $('#mSlotNote').textContent = `2026 · MOMENT ${m.num} OF 12 · ${m.mediaType==='video'?'VIDEO':'PHOTO'}`;
+
+  const media=$('#mMedia');
+  media.innerHTML='';
+  if(m.media && m.mediaType==='video'){
+    const v=document.createElement('video');
+    v.src=m.media; v.controls=true; v.playsInline=true; v.preload='metadata';
+    if(m.poster) v.poster=m.poster;
+    media.appendChild(v);
+  } else if(m.media){
+    const img=document.createElement('img');
+    img.src=m.media; img.alt=`${m.kor} 사진`;
+    media.appendChild(img);
+  } else {
+    media.innerHTML=slotPH(i);
+  }
+
+  opened.add(i);
+  updateHud(lastAtNode);
+  syncHere(lastAtNode);
+  const modal=$('#modal');
+  modal.classList.add('is-on');
+  modal.setAttribute('aria-hidden','false');
+  document.documentElement.style.overflow='hidden';
+  $('#mClose').focus({preventScroll:true});
+}
+
+function modalOpen(){ return $('#modal').classList.contains('is-on'); }
+
+function closeMonth(){
+  const modal=$('#modal');
+  modal.classList.remove('is-on');
+  modal.setAttribute('aria-hidden','true');
+  $$('#mMedia video').forEach(v=>v.pause());
+  if(!$('#letter').classList.contains('is-on')) document.documentElement.style.overflow='';
+}
+
+function stepMonth(d){
+  const i=clamp(modalIndex+d,0,N-1);
+  if(i===modalIndex) return;
+  openMonth(i);
+}
+
+/* ============================================================================
+   6. LETTER
+   ========================================================================== */
+function openLetter(auto){
+  const l=$('#letter');
+  l.classList.add('is-on');
+  l.setAttribute('aria-hidden','false');
+  document.documentElement.style.overflow='hidden';
+  l.dataset.state='closed';
+  $('#lClose').focus({preventScroll:true});
+  if(auto) setTimeout(()=>openEnvelope(),900);
+}
+function openEnvelope(){
+  const l=$('#letter');
+  if(!l.classList.contains('is-on')) return;
+  l.dataset.state='open';
+}
+function closeLetter(){
+  const l=$('#letter');
+  l.classList.remove('is-on');
+  l.setAttribute('aria-hidden','true');
+  l.dataset.state='closed';
+  if(!modalOpen()) document.documentElement.style.overflow='';
+}
+
+/* ============================================================================
+   7. INPUT
+   ========================================================================== */
+const toastEl=$('#toast');
+let toastT=0;
+function toast(msg){
+  toastEl.textContent=msg; toastEl.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>toastEl.classList.remove('on'),1800);
+}
+function hideToast(){ toastEl.classList.remove('on'); }
+
+function doOpen(){
+  if($('#letter').classList.contains('is-on')){
+    if($('#letter').dataset.state==='closed') openEnvelope();
+    return;
+  }
+  if(modalOpen()) return;
+  if(lastAtNode<0){
+    toast('먼저 한 달에 도착해야 열 수 있어요');
+    return;
+  }
+  if(lastAtNode===N-1){ openLetter(true); return; }
+  openMonth(lastAtNode);
+}
+
+function pressDir(d){
+  if(modalOpen()||$('#letter').classList.contains('is-on')) return;
+  autoTween=null;
+  dir=d;
+}
+function releaseDir(d){ if(dir===d) dir=0; }
+
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='escape'){
+    if(modalOpen()) closeMonth();
+    else if($('#letter').classList.contains('is-on')) closeLetter();
+    return;
+  }
+  if(modalOpen()){
+    if(k==='arrowleft') stepMonth(-1);
+    if(k==='arrowright') stepMonth(1);
+    return;
+  }
+  if($('#letter').classList.contains('is-on')){
+    if(k===' '||k==='enter'){ e.preventDefault(); doOpen(); }
+    return;
+  }
+  if(k==='arrowright'||k==='d'){ e.preventDefault(); pressDir(1); }
+  else if(k==='arrowleft'||k==='a'){ e.preventDefault(); pressDir(-1); }
+  else if(k===' '||k==='enter'){ e.preventDefault(); doOpen(); }
+});
+document.addEventListener('keyup',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowright'||k==='d') releaseDir(1);
+  if(k==='arrowleft'||k==='a') releaseDir(-1);
+});
+
+/* touch / mouse buttons */
+function nearestIdx(){
+  let best=0, bd=Infinity;
+  nodeS.forEach((ns,i)=>{ const dd=Math.abs(ns-s); if(dd<bd){bd=dd;best=i;} });
+  return best;
+}
+function bindHold(btn,d){
+  let t0=0, active=false;
+  const start=e=>{
+    e.preventDefault();
+    t0=performance.now();
+    active=true;
+    btn.setPointerCapture?.(e.pointerId);
+    pressDir(d);
+  };
+  const end=e=>{
+    if(!active) return;
+    active=false;
+    releaseDir(d);
+    if(e.type==='pointerup' && performance.now()-t0<220){
+      const cur = lastAtNode>=0 ? lastAtNode : nearestIdx();
+      const target = clamp(cur+d, 0, MONTHS.length-1);
+      walkToNode(target);
+    }
+  };
+  btn.addEventListener('pointerdown',start);
+  btn.addEventListener('pointerup',end);
+  btn.addEventListener('pointercancel',end);
+  btn.addEventListener('pointerleave',end);
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+}
+bindHold($('#btnL'),-1);
+bindHold($('#btnR'),1);
+$('#btnOpen').addEventListener('click',doOpen);
+$('#btnLetter').addEventListener('click',()=>openLetter(true));
+$('#navLetter').addEventListener('click',()=>openLetter(true));
+
+/* modal controls */
+$('#mClose').addEventListener('click',closeMonth);
+$$('[data-close]').forEach(el=>el.addEventListener('click',closeMonth));
+$('#mPrev').addEventListener('click',()=>stepMonth(-1));
+$('#mNext').addEventListener('click',()=>stepMonth(1));
+
+/* letter controls */
+$('#lClose').addEventListener('click',closeLetter);
+$('#lClose2').addEventListener('click',closeLetter);
+$$('[data-lclose]').forEach(el=>el.addEventListener('click',closeLetter));
+$('#env').addEventListener('click',openEnvelope);
+$('#lAgain').addEventListener('click',()=>{ $('#letter').dataset.state='closed'; });
+
+/* barcode */
+(function bars(){
+  const box=$('#bars'); if(!box)return;
+  const rnd=[2,1,3,1,2,4,1,2,1,3,2,1,4,1,2,3,1,1,3,2,1,2,4,1,2,1,3,1,2,2,1,4,1,2,3,1,2,1];
+  box.innerHTML=rnd.map(w=>`<i style="width:${w}px"></i>`).join('');
+})();
+
+/* resize */
+let rzT=0;
+window.addEventListener('resize',()=>{
+  clearTimeout(rzT);
+  rzT=setTimeout(()=>{ layout(); },160);
+});
+
+/* ============================================================================
+   8. BOOT
+   ========================================================================== */
+layout();
+requestAnimationFrame(t=>{ prevT=t; booted=true; updateHud(); requestAnimationFrame(tick); });
+setTimeout(()=>{ if(!charEls) return; },0);
+
+/* 접근성: 모달 포커스 복귀 */
+let lastFocus=null;
+document.addEventListener('focusin',e=>{
+  if(!modalOpen() && !$('#letter').classList.contains('is-on')) lastFocus=e.target;
+},true);
+</script>
+</body>
+</html>
