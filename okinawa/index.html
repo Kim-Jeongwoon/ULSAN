@@ -158,6 +158,37 @@ button{font-family:inherit;}
 .map-zoom button + button{border-top:1.5px solid var(--line);}
 .map-zoom button:active{background:var(--card2);}
 
+/* ---------- 장소·주소 검색 ---------- */
+.map-search{position:relative; margin-bottom:10px; z-index:950;}
+.search-bar{display:flex; align-items:center; gap:4px; min-height:52px; padding:4px 4px 4px 12px; background:var(--card); border:2px solid var(--line); border-radius:12px; box-shadow:0 3px 0 var(--shadow), 0 8px 16px rgba(2,14,35,.14);}
+.search-bar:focus-within{border-color:var(--accent); box-shadow:0 3px 0 var(--shadow), 0 0 0 3px rgba(111,245,218,.35);}
+.search-icon{flex:0 0 auto; font-size:15px; line-height:1; pointer-events:none;}
+.search-input{flex:1; min-width:0; min-height:44px; padding:6px 2px; border:none; outline:none; background:transparent; color:var(--text); font-family:var(--font); font-size:14.5px; font-weight:600; -webkit-appearance:none; appearance:none;}
+.search-input::placeholder{color:var(--muted); opacity:.72; font-weight:500; font-size:12.5px;}
+.search-input::-webkit-search-cancel-button,.search-input::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none;}
+.search-clear{flex:0 0 auto; width:32px; height:44px; padding:0; border:none; border-radius:8px; background:transparent; color:var(--muted); font-family:var(--font); font-size:15px; font-weight:700; cursor:pointer; display:grid; place-items:center;}
+.search-clear:active{background:var(--card2);}
+.search-clear[hidden]{display:none;}
+.search-btn{flex:0 0 auto; min-height:44px; min-width:56px; padding:0 12px; border:1.5px solid #0b2545; border-radius:9px; background:linear-gradient(180deg,var(--accent2),var(--accent)); color:#0b2545; font-family:var(--font); font-size:13.5px; font-weight:800; box-shadow:0 2px 0 #0b2545; cursor:pointer; white-space:nowrap;}
+.search-btn:active{transform:translateY(1.5px); box-shadow:0 1px 0 #0b2545;}
+.search-btn:disabled{opacity:.7; cursor:default; transform:none;}
+.search-results{position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:1300; background:var(--card); border:2px solid var(--line); border-radius:12px; box-shadow:0 3px 0 var(--shadow), 0 12px 24px rgba(2,14,35,.28); overflow-y:auto; max-height:min(320px, 52vh); overscroll-behavior:contain;}
+.search-results[hidden]{display:none;}
+.search-item{display:flex; align-items:flex-start; gap:9px; width:100%; padding:10px 12px; border:none; border-radius:0; background:transparent; color:var(--text); font-family:var(--font); text-align:left; cursor:pointer; min-height:50px;}
+.search-item + .search-item{border-top:1.5px solid var(--dash);}
+.search-item:active,.search-item:hover{background:var(--card2);}
+.search-item .si-pin{flex:0 0 auto; width:22px; height:22px; display:grid; place-items:center; font-size:14px; line-height:1;}
+.search-item .si-body{min-width:0; flex:1;}
+.search-item .si-title{display:block; font-size:14px; font-weight:700; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere;}
+.search-item .si-sub{display:block; margin-top:1px; font-size:11.5px; font-weight:500; color:var(--muted); line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.search-item .si-tag{flex:0 0 auto; align-self:center; font-size:10.5px; font-weight:700; padding:2px 6px; border:1.5px solid var(--line); border-radius:5px; background:var(--chip); color:var(--text); white-space:nowrap;}
+.search-msg{padding:14px 14px; font-family:var(--font); font-size:13px; font-weight:600; color:var(--text); line-height:1.6; word-break:keep-all;}
+.search-msg small{display:block; margin-top:2px; font-size:11.5px; font-weight:500; color:var(--muted);}
+.search-msg.error{color:var(--danger);}
+.search-msg.search-more{padding:8px 14px 10px; font-size:11.5px; font-weight:500; color:var(--muted); border-top:1.5px solid var(--dash);}
+[data-theme="dark"] .search-msg.error{color:#ff9096;}
+.search-credit{padding:6px 12px 7px; font-family:var(--font); font-size:10px; color:var(--muted); border-top:1.5px solid var(--dash);}
+
 .spot-marker-wrap{width:38px; height:48px; background:none; border:none; pointer-events:auto; cursor:pointer;}
 .spot-marker{position:relative; width:38px; height:38px; background:var(--yellow); border:2px solid #0b2545; border-radius:8px; box-shadow:0 2px 0 #0b2545; display:grid; place-items:center; font-family:var(--font); font-weight:700; font-size:17px; color:#0b2545; cursor:pointer; transition:transform .1s; font-variant-numeric:tabular-nums;}
 .spot-marker::after{content:''; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); width:12px; height:9px; background:#0b2545; clip-path:polygon(0 0,100% 0,50% 100%);}
@@ -443,6 +474,15 @@ input[type="date"].input,input[type="time"].input{font-family:var(--font); font-
 
   <!-- 지도 -->
   <section class="map-card" aria-label="오키나와 지도">
+    <div class="map-search" role="search">
+      <div class="search-bar">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input class="search-input" id="placeSearchInput" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="장소나 주소 검색 (예: 츄라우미, 만좌모, 아메리칸 빌리지)" aria-label="장소나 주소 검색" aria-controls="searchResults" aria-expanded="false">
+        <button class="search-clear" id="placeSearchClear" type="button" aria-label="검색어 지우기" title="지우기" hidden>✕</button>
+        <button class="search-btn" id="placeSearchBtn" type="button">검색</button>
+      </div>
+      <div class="search-results" id="searchResults" role="listbox" aria-label="검색 결과" hidden></div>
+    </div>
     <div class="map-frame">
       <div class="map-clip"><div id="map"></div></div>
       <div class="map-tip">📍 지도를 탭하면 장소 추가</div>
@@ -1179,25 +1219,382 @@ function clearPending(){
 }
 
 /* =====================================================================
-   장소 추가 모달 (지도 클릭)
+   장소·주소 검색 (OpenStreetMap Nominatim + Photon · API 키 없음)
    ===================================================================== */
-function openAddSpot(lat, lng){
-  if(!map) return;
-  clearPending();
-  pendingMarker = new maplibregl.Marker({
-    element: makeMarkerEl('spot-marker-wrap', '<div class="spot-marker pending"><span>＋</span></div>', {nonInteractive: true}),
-    anchor: 'bottom'
-  }).setLngLat([lng, lat]).addTo(map);
+// 자주 찾는 오키나와 주요 장소는 한국어 표기가 OSM과 조금 달라도(츄라우미↔추라우미 등) 바로 찾을 수 있게 미리 담아 둔다.
+const LOCAL_SPOTS = [
+  {name:'오키나와 츄라우미 수족관', sub:'모토부초 · 추라우미 수족관', lat:26.69437, lng:127.87804,
+    alias:['츄라우미','츄라우미수족관','츄라우미 수족관','추라우미','추라우미수족관','추라우미 수족관','churaumi','churaumi aquarium','美ら海水族館','沖縄美ら海水族館']},
+  {name:'만좌모', sub:'온나손 · 해안 절벽 절경', lat:26.50538, lng:127.85035,
+    alias:['만좌모','만좌모 절벽','万座毛','만座毛','manzamo','cape manzamo']},
+  {name:'아메리칸 빌리지', sub:'자탄초 미하마 · 쇼핑·산책 거리', lat:26.31574, lng:127.75628,
+    alias:['아메리칸빌리지','아메리칸 빌리지','미국촌','american village','アメリカンビレッジ']},
+  {name:'국제거리 (고쿠사이도리)', sub:'나하시 마키시 · 번화가', lat:26.21570, lng:127.68642,
+    alias:['국제거리','고쿠사이도리','코쿠사이도리','kokusai-dori','kokusaidori','国際通り']},
+  {name:'돈키호테 국제거리점', sub:'나하시 마쓰오 · 국제거리 입구', lat:26.21586, lng:127.68779,
+    alias:['돈키호테','돈키호테 국제거리','돈키호테 국제거리점','돈키호테국제거리','don quijote','ドン・キホーテ','ドンキホーテ','ドン・キホーテ 那覇']},
+  {name:'슈리성', sub:'나하시 슈리 · 류큐 왕국 유적', lat:26.21700, lng:127.71937,
+    alias:['슈리성','슈리 성','shuri castle','首里城']},
+  {name:'세나가섬', sub:'도미구스쿠시 · 섬 전망대', lat:26.17531, lng:127.64239,
+    alias:['세나가섬','세나가 섬','senagajima','senaga','瀬長島']},
+  {name:'고우리섬', sub:'나키진손 · 고우리대교 건너 섬', lat:26.69484, lng:128.02223,
+    alias:['고우리섬','고우리 섬','코우리섬','코우리 섬','kouri island','kouri','古宇利島','古宇利大橋']},
+  {name:'나하공항', sub:'나하시 · 那覇空港', lat:26.19670, lng:127.64895,
+    alias:['나하공항','나하 공항','naha airport','那覇空港']},
+  {name:'마에다곶', sub:'온나손 · 스노클링 명소', lat:26.44588, lng:127.77143,
+    alias:['마에다곶','마에다 곶','마에다미사키','maeda cape','cape maeda','真栄田岬']},
+  {name:'잔파곶', sub:'요미탄손 · 등대와 절벽', lat:26.44050, lng:127.71192,
+    alias:['잔파곶','잔파 곶','잔파미사키','cape zanpa','zanpa','残波岬']},
+  {name:'비세 후쿠기 길', sub:'모토부초 · 후쿠기 나무길', lat:26.70284, lng:127.88057,
+    alias:['비세후쿠기','비세 후쿠기','비세 후쿠기 길','비세','bise fukugi','備瀬のフクギ並木']},
+  {name:'에메랄드 비치', sub:'모토부초 · 추라우미 앞 해변', lat:26.69955, lng:127.87844,
+    alias:['에메랄드비치','에메랄드 비치','emerald beach','エメラルドビーチ']},
+  {name:'평화기념공원', sub:'이토만시 · 추모 공원', lat:26.09560, lng:127.72373,
+    alias:['평화기념공원','평화 기념 공원','heiwakinen','peace memorial park','平和祈念公園']},
+  {name:'류큐무라', sub:'온나손 · 류큐 문화 테마파크', lat:26.42963, lng:127.77531,
+    alias:['류큐무라','류쿠무라','ryukyu mura','琉球村']},
+  {name:'오키나와 월드', sub:'난조시 · 유적·동굴 테마파크', lat:26.13944, lng:127.75043,
+    alias:['오키나와월드','오키나와 월드','oki world','おきなわワールド']}
+];
+const OKI_BOX = {minLat:24.0, maxLat:27.6, minLng:122.0, maxLng:129.8};
+function inOkinawa(lat, lng){ return lat >= OKI_BOX.minLat && lat <= OKI_BOX.maxLat && lng >= OKI_BOX.minLng && lng <= OKI_BOX.maxLng; }
+
+function normSearch(s){
+  return String(s == null ? '' : s).toLowerCase().replace(/[\s·・,.'"()\[\]\/\-_]+/g, '');
+}
+function matchLocalSpots(q){
+  const nq = normSearch(q);
+  if(!nq) return [];
+  const scored = [];
+  LOCAL_SPOTS.forEach(sp => {
+    let best = 0;
+    sp.alias.forEach(a => {
+      const na = normSearch(a);
+      if(!na) return;
+      let score = 0;
+      if(na === nq) score = 100;
+      else if(nq.length >= 2 && na.indexOf(nq) === 0) score = 70 + Math.min(20, nq.length);
+      else if(na.length >= 2 && nq.indexOf(na) !== -1) score = 50 + Math.min(20, na.length);
+      if(score > best) best = score;
+    });
+    if(best > 0) scored.push({sp: sp, score: best});
+  });
+  scored.sort((a, b) => b.score - a.score);
+  return scored.map(x => ({name: x.sp.name, sub: x.sp.sub, lat: x.sp.lat, lng: x.sp.lng, kind: 'local'}));
+}
+
+// “26.6943, 127.8779” 또는 @lat,lng / q=lat,lng 가 든 구글 지도 URL을 인식한다.
+function parseCoordInput(raw){
+  const s = String(raw == null ? '' : raw).trim();
+  if(!s) return null;
+  const valid = (lat, lng) => isFinite(lat) && isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+
+  if(/^https?:\/\//i.test(s) || /(?:^|\s)(?:maps\.app\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+\/maps)/i.test(s)){
+    const um = s.match(/https?:\/\/\S+/);
+    const u = um ? um[0] : s;
+    let name = '';
+    const pm = u.match(/\/maps\/place\/([^/@?]+)/) || u.match(/\/place\/([^/@?]+)/);
+    if(pm){ try{ name = decodeURIComponent(pm[1].replace(/\+/g, ' ')).trim(); }catch(e){} }
+    if(!name){
+      const qm = u.match(/[?&](?:q|query)=([^&]+)/i);
+      if(qm){
+        let qv = qm[1];
+        try{ qv = decodeURIComponent(qv.replace(/\+/g, ' ')).trim(); }catch(e){}
+        if(qv && !/^-?\d+(?:\.\d+)?\s*[,\s]\s*-?\d+(?:\.\d+)?$/.test(qv)) name = qv;
+      }
+    }
+    const pats = [
+      /@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/,
+      /[?&](?:q|query|ll|center|sll|destination|daddr)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i,
+      /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
+      /\/place\/(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/
+    ];
+    for(let i = 0; i < pats.length; i++){
+      const mm = u.match(pats[i]);
+      if(mm){
+        const lat = parseFloat(mm[1]), lng = parseFloat(mm[2]);
+        if(valid(lat, lng)) return {lat: lat, lng: lng, name: name.slice(0, 30), isUrl: true};
+      }
+    }
+    return null;
+  }
+
+  const m = s.match(/^[^\d\-+]{0,5}(-?\d{1,3}\.\d+)\s*[,，\s]\s*(-?\d{1,3}\.\d+)(?:\s*[,，]?\s+(.+))?$/);
+  if(m){
+    const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+    if(valid(lat, lng)) return {lat: lat, lng: lng, name: (m[3] || '').trim().slice(0, 30), isUrl: false};
+  }
+  return null;
+}
+
+function isMapLink(s){
+  return /^https?:\/\//i.test(s) && /(maps\.app\.goo\.gl|goo\.gl\/maps|google\.[a-z.]+\/maps)/i.test(s);
+}
+
+function fetchJSONWithTimeout(url, ms){
+  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const timer = setTimeout(() => { if(ctrl) try{ ctrl.abort(); }catch(e){} }, ms || 8000);
+  return fetch(url, {method: 'GET', headers: {'Accept': 'application/json'}, signal: ctrl ? ctrl.signal : undefined})
+    .then(res => { if(!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+    .finally(() => clearTimeout(timer));
+}
+
+function nominatimSearch(q){
+  const params = new URLSearchParams({
+    format: 'jsonv2', q: q, limit: '6', 'accept-language': 'ko,en,ja',
+    countrycodes: 'jp', viewbox: '127.45,27.15,128.55,25.90', bounded: '0', dedupe: '1'
+  });
+  return fetchJSONWithTimeout('https://nominatim.openstreetmap.org/search?' + params.toString(), 8000)
+    .then(list => (Array.isArray(list) ? list : []).map(it => {
+      const lat = parseFloat(it.lat), lng = parseFloat(it.lon);
+      const dn = String(it.display_name || '');
+      let nm = String(it.name || '').trim();
+      if(!nm) nm = dn.split(',')[0].trim();
+      let sub = dn;
+      if(nm && sub.indexOf(nm) === 0) sub = sub.slice(nm.length).replace(/^[,\s]+/, '');
+      sub = sub.replace(/[,\s]*일본\s*$/, '').replace(/^[,\s]+|[,\s]+$/g, '');
+      return {name: nm || '이름 없는 장소', sub: sub, lat: lat, lng: lng, kind: 'nominatim'};
+    }).filter(r => isFinite(r.lat) && isFinite(r.lng)));
+}
+
+function photonSearch(q){
+  const url = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&lat=26.4&lon=127.8&limit=6';
+  return fetchJSONWithTimeout(url, 8000).then(data => {
+    const feats = (data && data.features) || [];
+    return feats.map(f => {
+      const p = f.properties || {};
+      const c = (f.geometry && f.geometry.coordinates) || [];
+      const lat = parseFloat(c[1]), lng = parseFloat(c[0]);
+      const nm = p.name || p.street || p.city || '';
+      const parts = [];
+      const push = v => { if(v && parts.indexOf(v) === -1) parts.push(v); };
+      if(p.street && p.street !== nm) push(p.street);
+      push(p.district || p.locality);
+      push(p.city || p.town || p.village);
+      push(p.state);
+      push(p.country);
+      return {name: nm || '이름 없는 장소', sub: parts.join(', '), lat: lat, lng: lng, kind: 'photon'};
+    }).filter(r => isFinite(r.lat) && isFinite(r.lng));
+  });
+}
+
+async function searchPlaces(q){
+  const local = matchLocalSpots(q);
+  let online = [];
+  let nomiErr = null, photErr = null;
+  try{ online = await nominatimSearch(q); }catch(e){ nomiErr = e; }
+  if(nomiErr || online.length === 0){
+    try{
+      const ph = await photonSearch(q);
+      const phOki = ph.filter(r => inOkinawa(r.lat, r.lng));
+      online = online.concat(phOki.length ? phOki : ph);
+    }catch(e){ photErr = e; }
+  }
+  if(nomiErr && photErr) throw new Error('search failed');
+  // 오키나와 결과를 앞으로, 나머지 일본 결과는 뒤로
+  online.sort((a, b) => (inOkinawa(b.lat, b.lng) ? 1 : 0) - (inOkinawa(a.lat, a.lng) ? 1 : 0));
+  const merged = local.slice();
+  online.forEach(r => {
+    const dup = merged.some(m => haversineKm(m, r) < 0.15);
+    if(!dup) merged.push(r);
+  });
+  return merged.slice(0, 8);
+}
+
+const searchState = {items: [], query: '', token: 0, cache: new Map()};
+
+function setSearchExpanded(open){
+  const panel = $('searchResults'), input = $('placeSearchInput');
+  if(!panel) return;
+  panel.hidden = !open;
+  if(input) input.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function closeSearchResults(){
+  const panel = $('searchResults');
+  if(!panel) return;
+  searchState.token++;
+  setSearchBusy(false);
+  panel.innerHTML = '';
+  searchState.items = [];
+  searchState.query = '';
+  setSearchExpanded(false);
+}
+function renderSearchMessage(html, isError){
+  const panel = $('searchResults');
+  if(!panel) return;
+  searchState.items = [];
+  panel.innerHTML = '<div class="search-msg' + (isError ? ' error' : '') + '">' + html + '</div>';
+  setSearchExpanded(true);
+}
+function searchItemHTML(item, idx){
+  const isCoord = item.kind === 'coord';
+  const pin = isCoord ? '🧭' : '📍';
+  const tag = isCoord ? '<span class="si-tag">좌표</span>' : '';
+  return '<button class="search-item" type="button" role="option" data-idx="' + idx + '">' +
+    '<span class="si-pin" aria-hidden="true">' + pin + '</span>' +
+    '<span class="si-body"><span class="si-title">' + esc(item.name) + '</span>' +
+    '<span class="si-sub">' + esc(item.sub) + '</span></span>' + tag + '</button>';
+}
+function renderSearchItems(items, credit){
+  const panel = $('searchResults');
+  if(!panel) return;
+  searchState.items = items.slice();
+  let html = items.map(searchItemHTML).join('');
+  if(credit) html += '<div class="search-credit">검색 데이터 © OpenStreetMap 기여자 · Nominatim / Photon</div>';
+  panel.innerHTML = html;
+  setSearchExpanded(true);
+}
+function showCoordSuggestion(c){
+  searchState.query = $('placeSearchInput').value.trim();
+  const title = c.name || (c.isUrl ? '구글 지도에서 붙여넣은 위치' : '입력한 좌표 위치');
+  renderSearchItems([{
+    name: title,
+    sub: c.lat.toFixed(4) + ', ' + c.lng.toFixed(4) + ' · 이 위치로 이동',
+    lat: c.lat, lng: c.lng, kind: 'coord', prefill: c.name || ''
+  }], false);
+}
+function setSearchBusy(on){
+  const btn = $('placeSearchBtn');
+  if(!btn) return;
+  btn.disabled = !!on;
+  btn.textContent = on ? '찾는…' : '검색';
+}
+async function doPlaceSearch(raw){
+  const input = $('placeSearchInput');
+  const q = String(raw == null ? '' : raw).trim();
+  if(!q){ if(input) input.focus(); return; }
+  const coord = parseCoordInput(q);
+  if(coord){ searchState.token++; setSearchBusy(false); showCoordSuggestion(coord); return; }
+  if(isMapLink(q)){
+    searchState.token++;
+    searchState.query = q;
+    renderSearchMessage('이 링크에서 좌표를 찾지 못했어요.<small>구글 지도에서 장소를 연 뒤 주소창의 @위도,경도가 들어간 긴 링크를 붙여넣거나, 위도, 경도를 직접 입력해 주세요. 예: 26.6943, 127.8779</small>');
+    return;
+  }
+
+  const token = ++searchState.token;
+  const key = q.toLowerCase();
+  setSearchBusy(true);
+  searchState.query = q;
+  const cached = searchState.cache.get(key);
+  if(!cached){
+    // 추천 장소는 네트워크 응답을 기다리지 않고 바로 보여 준다.
+    const localNow = matchLocalSpots(q);
+    if(localNow.length){
+      renderSearchItems(localNow, false);
+      const panel = $('searchResults');
+      if(panel) panel.insertAdjacentHTML('beforeend', '<div class="search-msg search-more">🔍 다른 장소도 찾는 중…</div>');
+    } else {
+      renderSearchMessage('🔍 <b>' + esc(q) + '</b> 찾는 중…');
+    }
+  }
+  try{
+    let items = cached;
+    if(!items){ items = await searchPlaces(q); if(items.length) searchState.cache.set(key, items); }
+    if(token !== searchState.token) return;
+    if(!items.length){
+      renderSearchMessage('검색 결과가 없어요.<small>한국어·영어·일본어 이름이나 주소로 다시 찾아보세요. 예: 츄라우미, 만좌모, American Village<br>좌표(26.6943, 127.8779)나 구글 지도 링크를 붙여넣어도 돼요.</small>');
+      return;
+    }
+    renderSearchItems(items, true);
+  }catch(err){
+    if(token !== searchState.token) return;
+    renderSearchMessage('검색 서버에 연결하지 못했어요.<small>인터넷 연결을 확인하고 잠시 후 다시 시도해 주세요.</small>', true);
+  }finally{
+    if(token === searchState.token) setSearchBusy(false);
+  }
+}
+
+function pickSearchPlace(item){
+  if(!item) return;
+  closeSearchResults();
+  const input = $('placeSearchInput');
+  if(input) input.blur();
+  if(map){
+    try{ map.flyTo({center: [item.lng, item.lat], zoom: 15.2, speed: 2.4, curve: 1.25, essential: true}); }catch(e){}
+  }
+  const prefill = item.kind === 'coord' ? (item.prefill || '') : item.name;
+  const sourceLabel = item.kind === 'coord' ? '입력한 좌표' : (item.kind === 'local' ? '추천 장소' : '검색 결과 위치');
+  openAddSpot(item.lat, item.lng, {name: prefill, sourceLabel: sourceLabel});
+}
+
+function syncSearchPlaceholder(){
+  const input = $('placeSearchInput');
+  if(!input) return;
+  input.placeholder = (window.innerWidth < 480)
+    ? '장소·주소 검색 (예: 츄라우미, 만좌모)'
+    : '장소나 주소 검색 (예: 츄라우미, 만좌모, 아메리칸 빌리지)';
+}
+
+function bindSearchEvents(){
+  const input = $('placeSearchInput'), clearBtn = $('placeSearchClear'), btn = $('placeSearchBtn'), panel = $('searchResults');
+  if(!input || !btn || !panel) return;
+  const syncClear = () => { if(clearBtn) clearBtn.hidden = !input.value; };
+
+  input.addEventListener('input', () => {
+    syncClear();
+    searchState.token++;   // 입력이 바뀌면 진행 중인 검색 결과는 버린다
+    setSearchBusy(false);
+    const q = input.value.trim();
+    if(!q){ closeSearchResults(); return; }
+    const coord = parseCoordInput(q);
+    if(coord){ showCoordSuggestion(coord); return; }
+    if(!panel.hidden && q !== searchState.query) closeSearchResults();
+  });
+  input.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); doPlaceSearch(input.value); }
+  });
+  btn.addEventListener('click', () => doPlaceSearch(input.value));
+  if(clearBtn){
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      syncClear();
+      searchState.token++;
+      setSearchBusy(false);
+      closeSearchResults();
+      input.focus();
+    });
+  }
+  panel.addEventListener('click', e => {
+    const el = e.target.closest ? e.target.closest('.search-item') : null;
+    if(!el) return;
+    const item = searchState.items[Number(el.dataset.idx)];
+    if(item) pickSearchPlace(item);
+  });
+  document.addEventListener('pointerdown', e => {
+    if(panel.hidden) return;
+    if(e.target && e.target.closest && e.target.closest('.map-search')) return;
+    closeSearchResults();
+  });
+  window.addEventListener('resize', syncSearchPlaceholder);
+  syncClear();
+  syncSearchPlaceholder();
+}
+
+/* =====================================================================
+   장소 추가 모달 (지도 클릭 · 검색 결과)
+   ===================================================================== */
+function openAddSpot(lat, lng, opts){
+  opts = opts || {};
+  if(map){
+    clearPending();
+    pendingMarker = new maplibregl.Marker({
+      element: makeMarkerEl('spot-marker-wrap', '<div class="spot-marker pending"><span>＋</span></div>', {nonInteractive: true}),
+      anchor: 'bottom'
+    }).setLngLat([lng, lat]).addTo(map);
+  }
+  const sourceLabel = opts.sourceLabel || '지도에서 찍은 위치';
+  const prefillName = opts.name ? String(opts.name).slice(0, 30) : '';
 
   openModal(`
     <div class="modal-head">
       <h2 class="modal-title">📍 장소 추가</h2>
       <button class="icon-44 modal-close-btn" id="aClose" type="button" aria-label="닫기">✕</button>
     </div>
-    <p class="modal-sub">지도에서 찍은 위치 · ${lat.toFixed(4)}, ${lng.toFixed(4)}</p>
+    <p class="modal-sub">${esc(sourceLabel)} · ${lat.toFixed(4)}, ${lng.toFixed(4)}</p>
     <div class="field">
       <label for="aName">장소 이름 <span class="req">*</span></label>
-      <input class="input" id="aName" maxlength="30" placeholder="예: 슈리성" autocomplete="off" data-autofocus>
+      <input class="input" id="aName" maxlength="30" placeholder="예: 슈리성" autocomplete="off" data-autofocus value="${esc(prefillName)}">
     </div>
     <div class="field">
       <label for="aTime">예상 시간 (선택)</label>
@@ -1936,6 +2333,7 @@ document.addEventListener('DOMContentLoaded', () => {
   injectSprites();
   initMap();
   bindStaticEvents();
+  bindSearchEvents();
   const turtle = $('budgetTurtle');
   if(turtle){ turtle.innerHTML = spriteSVG('turtle'); const tsvg = turtle.firstElementChild; if(tsvg) tsvg.classList.add('pixel-svg'); }
   renderAll({fit: true, animate: false});
