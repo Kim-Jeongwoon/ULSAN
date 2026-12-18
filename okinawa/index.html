@@ -1717,7 +1717,7 @@ function addDay(){
   state.activeDayId = day.id;
   save();
   renderAll({fit: true, animate: true});
-  showToast('DAY ' + state.days.length + '을 추가했어요');
+  showToast('DAY ' + state.days.length + '를 추가했어요');
   // 탭이 보이도록 스크롤
   const tabs = $('dayTabs');
   if(tabs) tabs.scrollLeft = tabs.scrollWidth;
@@ -1731,7 +1731,7 @@ function askRemoveDay(){
   const day = curDay();
   const idx = state.days.indexOf(day);
   openConfirm({
-    title: 'DAY ' + (idx + 1) + '을 삭제할까요?',
+    title: 'DAY ' + (idx + 1) + '를 삭제할까요?',
     message: (day.title || '제목 없는 날') + '의 장소 ' + day.spots.length + '곳과 할 일·지출 기록이 모두 사라져요. 되돌릴 수 없어요.',
     okText: '삭제',
     danger: true,
