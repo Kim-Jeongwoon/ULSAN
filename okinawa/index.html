@@ -111,7 +111,7 @@ button{font-family:inherit;}
 .bp-stub-code{font-family:var(--pxl); font-weight:700; font-size:13px; letter-spacing:1px;}
 
 /* ---------- day tabs ---------- */
-.day-tabs{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+.day-tabs{display:flex; gap:5px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
 .day-tabs::-webkit-scrollbar{display:none;}
 .day-tab{flex:1 0 auto; min-width:68px; min-height:60px; padding:6px 6px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:var(--card); color:var(--text); border:3px solid var(--line); border-radius:11px; box-shadow:0 4px 0 var(--shadow); font-family:var(--pxl); cursor:pointer; transition:transform .08s;}
 .day-tab .tab-main{font-weight:700; font-size:14px; display:flex; align-items:center; gap:3px; white-space:nowrap;}
@@ -120,7 +120,7 @@ button{font-family:inherit;}
 .day-tab.active{background:linear-gradient(180deg,var(--accent2),var(--accent)); color:#0b2545; border-color:#0b2545; transform:translateY(-1px); box-shadow:0 5px 0 #0b2545, 0 0 0 2px rgba(111,245,218,.35);}
 .day-tab.active .tab-date{color:#0b4a42;}
 .day-tab:active{transform:translateY(3px); box-shadow:0 1px 0 var(--shadow);}
-.day-tab.add-tab{flex:0 0 auto; min-width:44px; font-size:20px; font-weight:700; padding:6px 6px;}
+.day-tab.add-tab{flex:0 0 auto; min-width:34px; font-size:20px; font-weight:700; padding:6px 4px;}
 
 /* ---------- day header ---------- */
 .day-head{padding:10px 12px; display:flex; flex-direction:column; gap:8px; margin-bottom:12px;}
@@ -1067,7 +1067,7 @@ function fitDay(animate){
   if(!spots.length){ map.setView(NAHA, 10, {animate: !!animate}); return; }
   if(spots.length === 1){ map.setView([spots[0].lat, spots[0].lng], 13, {animate: !!animate}); return; }
   const bounds = L.latLngBounds(spots.map(s => [s.lat, s.lng]));
-  map.fitBounds(bounds, {paddingTopLeft: [36, 76], paddingBottomRight: [36, 54], maxZoom: 13, animate: !!animate});
+  map.fitBounds(bounds, {paddingTopLeft: [36, 112], paddingBottomRight: [36, 56], maxZoom: 13, animate: !!animate});
 }
 
 function renderMapDay(fit, animate){
