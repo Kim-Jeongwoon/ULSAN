@@ -78,7 +78,7 @@ button{font-family:inherit;}
 .brand{display:flex; align-items:center; gap:10px; min-width:0;}
 .brand-sprite{width:38px; height:30px; flex:0 0 auto; filter:drop-shadow(1px 2px 0 rgba(11,37,69,.55));}
 .brand h1{font-family:var(--pxl); font-size:20px; font-weight:700; margin:0; color:#fff; text-shadow:2px 2px 0 #0b2545; letter-spacing:-0.5px; line-height:1.2; word-break:keep-all;}
-.trip-range{margin:2px 0 0; font-size:11.5px; color:#dff4ff; text-shadow:1px 1px 0 rgba(11,37,69,.65); font-family:var(--pxl);}
+.trip-range{margin:2px 0 0; font-size:11.5px; color:#dff4ff; text-shadow:1px 1px 0 rgba(11,37,69,.65); font-family:var(--pxl); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%;}
 .icon-btn{min-width:44px; min-height:44px; flex:0 0 auto; display:grid; place-items:center; background:var(--card); color:var(--text); border:3px solid var(--line); border-radius:9px; box-shadow:0 4px 0 var(--shadow); font-size:20px; cursor:pointer; padding:0; line-height:1;}
 .icon-btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--shadow);}
 
@@ -111,16 +111,16 @@ button{font-family:inherit;}
 .bp-stub-code{font-family:var(--pxl); font-weight:700; font-size:13px; letter-spacing:1px;}
 
 /* ---------- day tabs ---------- */
-.day-tabs{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
+.day-tabs{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch;}
 .day-tabs::-webkit-scrollbar{display:none;}
-.day-tab{flex:1 0 auto; min-width:76px; min-height:60px; padding:6px 10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:var(--card); color:var(--text); border:3px solid var(--line); border-radius:11px; box-shadow:0 4px 0 var(--shadow); font-family:var(--pxl); cursor:pointer; transition:transform .08s;}
-.day-tab .tab-main{font-weight:700; font-size:15px; display:flex; align-items:center; gap:4px; white-space:nowrap;}
-.day-tab .tab-icon{width:15px; height:15px; display:inline-block;}
+.day-tab{flex:1 0 auto; min-width:68px; min-height:60px; padding:6px 6px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; background:var(--card); color:var(--text); border:3px solid var(--line); border-radius:11px; box-shadow:0 4px 0 var(--shadow); font-family:var(--pxl); cursor:pointer; transition:transform .08s;}
+.day-tab .tab-main{font-weight:700; font-size:14px; display:flex; align-items:center; gap:3px; white-space:nowrap;}
+.day-tab .tab-icon{width:13px; height:13px; display:inline-block;}
 .day-tab .tab-date{font-size:11px; color:var(--muted); white-space:nowrap;}
 .day-tab.active{background:linear-gradient(180deg,var(--accent2),var(--accent)); color:#0b2545; border-color:#0b2545; transform:translateY(-1px); box-shadow:0 5px 0 #0b2545, 0 0 0 2px rgba(111,245,218,.35);}
 .day-tab.active .tab-date{color:#0b4a42;}
 .day-tab:active{transform:translateY(3px); box-shadow:0 1px 0 var(--shadow);}
-.day-tab.add-tab{flex:0 0 auto; min-width:50px; font-size:22px; font-weight:700; padding:6px 8px;}
+.day-tab.add-tab{flex:0 0 auto; min-width:44px; font-size:20px; font-weight:700; padding:6px 6px;}
 
 /* ---------- day header ---------- */
 .day-head{padding:10px 12px; display:flex; flex-direction:column; gap:8px; margin-bottom:12px;}
@@ -394,7 +394,7 @@ input[type="date"].input,input[type="time"].input{font-family:var(--pxl); font-s
       <span class="brand-sprite" data-sprite="tang" aria-hidden="true"></span>
       <div>
         <h1>오키나와 여행 플래너</h1>
-        <p class="trip-range" id="tripRange">2026.12.21(월) ~ 2026.12.24(목) · 3박 4일</p>
+        <p class="trip-range" id="tripRange">12.21(월) ~ 12.24(목) · 3박 4일</p>
       </div>
     </div>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="다크 모드로 바꾸기" aria-pressed="false" title="다크 모드"><span id="themeIcon" aria-hidden="true">🌙</span></button>
@@ -1067,7 +1067,7 @@ function fitDay(animate){
   if(!spots.length){ map.setView(NAHA, 10, {animate: !!animate}); return; }
   if(spots.length === 1){ map.setView([spots[0].lat, spots[0].lng], 13, {animate: !!animate}); return; }
   const bounds = L.latLngBounds(spots.map(s => [s.lat, s.lng]));
-  map.fitBounds(bounds, {padding: [46, 46], maxZoom: 13, animate: !!animate});
+  map.fitBounds(bounds, {paddingTopLeft: [36, 76], paddingBottomRight: [36, 54], maxZoom: 13, animate: !!animate});
 }
 
 function renderMapDay(fit, animate){
@@ -1548,7 +1548,10 @@ function renderTripRange(){
   const a = progressDate(first && first.date), b = progressDate(last && last.date);
   if(a && b){
     const nights = Math.max(0, Math.round((b - a) / 86400000));
-    $('tripRange').textContent = fmtYMD(first.date) + ' ~ ' + fmtYMD(last.date) + ' · ' + nights + '박 ' + (nights + 1) + '일';
+    const sameYear = a.getFullYear() === b.getFullYear();
+    const s1 = sameYear ? ((a.getMonth() + 1) + '.' + String(a.getDate()).padStart(2, '0') + '(' + WEEKDAYS[a.getDay()] + ')') : fmtYMD(first.date);
+    const s2 = sameYear ? ((b.getMonth() + 1) + '.' + String(b.getDate()).padStart(2, '0') + '(' + WEEKDAYS[b.getDay()] + ')') : fmtYMD(last.date);
+    $('tripRange').textContent = s1 + ' ~ ' + s2 + ' · ' + nights + '박 ' + (nights + 1) + '일';
   } else {
     $('tripRange').textContent = '이번 주 오키나와 여행';
   }
