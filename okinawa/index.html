@@ -9,8 +9,9 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦈</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
 <style>
 :root{
   --bg1:#0f3a94; --bg2:#1e63d3; --bg3:#3d9bee;
@@ -143,17 +144,21 @@ button{font-family:inherit;}
 .map-bubble.mb2{width:9px; height:9px; right:72px; top:-16px;}
 .map-bubble.mb3{width:11px; height:11px; left:10px; top:-6px;}
 
-.leaflet-container{background:transparent; font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif;}
-.leaflet-tile-pane{filter:none;}
-.leaflet-control-zoom{border:none !important; margin:0 10px 8px 0 !important; box-shadow:0 2px 0 rgba(11,37,69,.4) !important; border-radius:9px; overflow:hidden;}
-.leaflet-control-zoom a{width:44px !important; height:44px !important; line-height:42px !important; font-size:22px !important; font-weight:700; color:#0b2545 !important; background:var(--card) !important; border:1.5px solid #0b2545 !important; border-radius:0 !important;}
-.leaflet-control-zoom a.leaflet-control-zoom-in{border-bottom:none !important;}
-.leaflet-control-attribution{font-size:9.5px !important; background:rgba(255,255,255,.78) !important; color:#0b2545 !important; padding:2px 5px !important;}
-.leaflet-control-attribution a{color:#0b3d91 !important;}
-[data-theme="dark"] .leaflet-control-attribution{background:rgba(4,18,36,.8) !important; color:#bfe3ff !important;}
-[data-theme="dark"] .leaflet-control-attribution a{color:#8fd6ff !important;}
+.maplibregl-map{background:transparent; font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif;}
+.maplibregl-canvas{outline:none;}
+.maplibregl-ctrl.maplibregl-ctrl-attrib{font-family:var(--font); font-size:9.5px !important; line-height:1.4 !important; background:rgba(255,255,255,.82) !important; color:#0b2545 !important; border-radius:8px !important; padding:2px 6px !important; margin:0 4px 26px 0 !important;}
+.maplibregl-ctrl-attrib.maplibregl-compact{min-height:0 !important; padding:2px 6px !important;}
+.maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-inner{display:block !important;}
+.maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button{display:none !important;}
+.maplibregl-ctrl-attrib a{color:#0b3d91 !important;}
+[data-theme="dark"] .maplibregl-ctrl.maplibregl-ctrl-attrib{background:rgba(4,18,36,.82) !important; color:#bfe3ff !important;}
+[data-theme="dark"] .maplibregl-ctrl-attrib a{color:#8fd6ff !important;}
+.map-zoom{position:absolute; right:10px; bottom:66px; z-index:800; display:flex; flex-direction:column; background:var(--card); border:1.5px solid var(--line); border-radius:9px; box-shadow:0 2px 0 var(--shadow); overflow:hidden;}
+.map-zoom button{width:44px; height:44px; display:grid; place-items:center; padding:0; margin:0; background:var(--card); color:var(--text); border:none; border-radius:0; font-family:var(--font); font-size:24px; font-weight:700; line-height:1; cursor:pointer;}
+.map-zoom button + button{border-top:1.5px solid var(--line);}
+.map-zoom button:active{background:var(--card2);}
 
-.spot-marker-wrap{background:none; border:none; pointer-events:auto;}
+.spot-marker-wrap{width:38px; height:48px; background:none; border:none; pointer-events:auto; cursor:pointer;}
 .spot-marker{position:relative; width:38px; height:38px; background:var(--yellow); border:2px solid #0b2545; border-radius:8px; box-shadow:0 2px 0 #0b2545; display:grid; place-items:center; font-family:var(--font); font-weight:700; font-size:17px; color:#0b2545; cursor:pointer; transition:transform .1s; font-variant-numeric:tabular-nums;}
 .spot-marker::after{content:''; position:absolute; left:50%; bottom:-10px; transform:translateX(-50%); width:12px; height:9px; background:#0b2545; clip-path:polygon(0 0,100% 0,50% 100%);}
 .spot-marker::before{content:''; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%); width:6px; height:5px; background:var(--yellow); clip-path:polygon(0 0,100% 0,50% 100%); z-index:1;}
@@ -442,6 +447,10 @@ input[type="date"].input,input[type="time"].input{font-family:var(--font); font-
       <div class="map-clip"><div id="map"></div></div>
       <div class="map-tip">📍 지도를 탭하면 장소 추가</div>
       <button class="fit-btn" id="fitBtn" type="button" aria-label="오늘 장소 전체 보기">⤢ 전체 보기</button>
+      <div class="map-zoom" role="group" aria-label="지도 확대·축소">
+        <button id="zoomInBtn" type="button" aria-label="지도 확대" title="지도 확대">+</button>
+        <button id="zoomOutBtn" type="button" aria-label="지도 축소" title="지도 축소">−</button>
+      </div>
       <span class="map-deco whale" data-sprite="whaleShark" aria-hidden="true"></span>
       <span class="map-deco clown" data-sprite="clownfish" aria-hidden="true"></span>
       <span class="map-deco coral" data-sprite="coral" aria-hidden="true"></span>
@@ -538,7 +547,7 @@ input[type="date"].input,input[type="time"].input{font-family:var(--font); font-
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script>
 /* =====================================================================
    픽셀 아트 (인라인 SVG 생성용)
@@ -945,9 +954,10 @@ function applyTheme(){
   }
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content', dark ? '#03101f' : '#123f9e');
-  if(map && baseTileLayer){
-    map.removeLayer(baseTileLayer);
-    baseTileLayer = createBaseTiles(state.theme).addTo(map);
+  if(map && mapTheme !== state.theme){
+    mapTheme = state.theme;
+    mapStyleReady = false;
+    map.setStyle(mapStyleUrl(state.theme));
   }
 }
 function toggleTheme(){
@@ -1018,107 +1028,153 @@ function isModalOpen(){ return !modalBackdrop().hidden; }
 function isConfirmOpen(){ return !$('confirmBackdrop').hidden; }
 
 /* =====================================================================
-   지도 (Leaflet + Esri Basemaps)
+   지도 (MapLibre GL JS + OpenFreeMap 벡터 타일 · 영문 라벨 전용)
    ===================================================================== */
 let map = null;
-let baseTileLayer = null;
-let routeLayer = null;
-let markerLayer = null;
+let mapTheme = null;
+let mapStyleReady = false;
+let mapMarkers = [];
 let pendingMarker = null;
-const ESRI_TILES = {
-  light: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-  darkBase: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-  darkRef: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
-};
-const TILE_ATTRIBUTION = 'Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, and the GIS User Community';
-function createBaseTiles(theme){
-  const g = L.layerGroup();
-  if(theme === 'dark'){
-    g.addLayer(L.tileLayer(ESRI_TILES.darkBase, {maxNativeZoom: 16, maxZoom: 20, attribution: TILE_ATTRIBUTION}));
-    g.addLayer(L.tileLayer(ESRI_TILES.darkRef, {maxNativeZoom: 16, maxZoom: 20, attribution: ''}));
-  } else {
-    g.addLayer(L.tileLayer(ESRI_TILES.light, {maxZoom: 19, attribution: TILE_ATTRIBUTION}));
-  }
-  return g;
-}
 
+// OpenFreeMap: API 키가 필요 없는 공개 벡터 타일 스타일
+const MAP_STYLES = {
+  light: 'https://tiles.openfreemap.org/styles/liberty',
+  dark: 'https://tiles.openfreemap.org/styles/fiord'
+};
+// 영문 라벨 전용: name:en → name:latin 순으로 쓰고, 영문 이름이 없으면 라벨을 비워 숨긴다
+// (MapLibre의 match는 정규식이 안 되고, name으로 떨어뜨리면 일본어 버스정류장·페리가 그대로 보여서 name 폴백은 쓰지 않는다)
+const EN_LABEL_EXPR = ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ''];
+function mapStyleUrl(theme){
+  return theme === 'dark' ? MAP_STYLES.dark : MAP_STYLES.light;
+}
+function applyEnglishLabels(){
+  if(!map) return;
+  const st = map.getStyle();
+  if(!st || !st.layers) return;
+  st.layers.forEach(layer => {
+    if(layer.type !== 'symbol') return;
+    const tf = layer.layout && layer.layout['text-field'];
+    if(tf === undefined || tf === null) return;
+    // 도로 번호 배지(ref)는 그대로 두고, 이름을 표시하는 라벨만 영문으로 바꾼다.
+    if(JSON.stringify(tf).indexOf('name') === -1) return;
+    try{ map.setLayoutProperty(layer.id, 'text-field', EN_LABEL_EXPR); }catch(e){}
+  });
+}
+function onMapStyleLoad(){
+  mapStyleReady = true;
+  applyEnglishLabels();
+  renderMapDay(false, false);   // 새 스타일 위에 경로·마커를 깔끔하게 다시 올린다
+}
 function initMap(){
-  if(typeof L === 'undefined'){
+  if(typeof maplibregl === 'undefined'){
     $('map').innerHTML = '<div class="map-fallback">지도를 불러오지 못했어요.<br>인터넷 연결을 확인하고 새로고침해 주세요.</div>';
     return;
   }
-  map = L.map('map', {
-    center: NAHA,
-    zoom: 10,
-    minZoom: 8,
-    maxZoom: 18,
-    zoomControl: false,
-    attributionControl: true,
-    scrollWheelZoom: true,
-    doubleClickZoom: false
-  });
-  L.control.zoom({position: 'bottomright', zoomInTitle: '지도 확대', zoomOutTitle: '지도 축소'}).addTo(map);
-  baseTileLayer = createBaseTiles(state.theme).addTo(map);
-  if(map.attributionControl && map.attributionControl.setPrefix) map.attributionControl.setPrefix(false);
-  routeLayer = L.layerGroup().addTo(map);
-  markerLayer = L.layerGroup().addTo(map);
-  map.on('click', e => { openAddSpot(e.latlng.lat, e.latlng.lng); });
+  mapTheme = state.theme;
+  try{
+    map = new maplibregl.Map({
+      container: 'map',
+      style: mapStyleUrl(state.theme),
+      center: [NAHA[1], NAHA[0]],
+      zoom: 10,
+      minZoom: 8,
+      maxZoom: 18,
+      attributionControl: true,
+      doubleClickZoom: false,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false
+    });
+  }catch(err){
+    map = null;
+    $('map').innerHTML = '<div class="map-fallback">지도를 불러오지 못했어요.<br>인터넷 연결을 확인하고 새로고침해 주세요.</div>';
+    return;
+  }
+  map.on('style.load', onMapStyleLoad);
+  map.on('click', e => { openAddSpot(e.lngLat.lat, e.lngLat.lng); });
 }
 
 function fitDay(animate){
   if(!map) return;
   const spots = curDay().spots;
-  if(!spots.length){ map.setView(NAHA, 10, {animate: !!animate}); return; }
-  if(spots.length === 1){ map.setView([spots[0].lat, spots[0].lng], 13, {animate: !!animate}); return; }
-  const bounds = L.latLngBounds(spots.map(s => [s.lat, s.lng]));
-  map.fitBounds(bounds, {paddingTopLeft: [36, 112], paddingBottomRight: [36, 56], maxZoom: 13, animate: !!animate});
+  const duration = animate ? 600 : 0;
+  if(!spots.length){ map.easeTo({center: [NAHA[1], NAHA[0]], zoom: 10, duration: duration}); return; }
+  if(spots.length === 1){ map.easeTo({center: [spots[0].lng, spots[0].lat], zoom: 13, duration: duration}); return; }
+  const bounds = new maplibregl.LngLatBounds([spots[0].lng, spots[0].lat], [spots[0].lng, spots[0].lat]);
+  spots.forEach(s => bounds.extend([s.lng, s.lat]));
+  map.fitBounds(bounds, {padding: {top: 112, bottom: 56, left: 36, right: 36}, maxZoom: 13, duration: duration});
+}
+
+function makeMarkerEl(className, html, opts){
+  const el = document.createElement('div');
+  el.className = className;
+  if(opts && opts.title) el.title = opts.title;
+  if(opts && opts.nonInteractive) el.style.pointerEvents = 'none';
+  el.innerHTML = html;
+  return el;
+}
+function clearMapMarkers(){
+  mapMarkers.forEach(m => { try{ m.remove(); }catch(e){} });
+  mapMarkers = [];
+}
+function removeRouteLayers(){
+  if(!map) return;
+  try{
+    if(map.getLayer('route-dash')) map.removeLayer('route-dash');
+    if(map.getLayer('route-casing')) map.removeLayer('route-casing');
+    if(map.getSource('day-route')) map.removeSource('day-route');
+  }catch(e){}
+}
+function drawRoute(spots){
+  removeRouteLayers();
+  if(!map || !mapStyleReady || spots.length < 2) return;
+  map.addSource('day-route', {
+    type: 'geojson',
+    data: {type: 'Feature', properties: {}, geometry: {type: 'LineString', coordinates: spots.map(s => [s.lng, s.lat])}}
+  });
+  map.addLayer({id: 'route-casing', type: 'line', source: 'day-route',
+    layout: {'line-join': 'round', 'line-cap': 'round'},
+    paint: {'line-color': '#ffffff', 'line-width': 9, 'line-opacity': 0.95}});
+  map.addLayer({id: 'route-dash', type: 'line', source: 'day-route',
+    layout: {'line-join': 'round', 'line-cap': 'round'},
+    paint: {'line-color': '#0b3d91', 'line-width': 6, 'line-opacity': 1, 'line-dasharray': [0.167, 1.833]}});
 }
 
 function renderMapDay(fit, animate){
-  if(!map || !routeLayer) return;
-  routeLayer.clearLayers();
-  markerLayer.clearLayers();
+  if(!map) return;
+  clearMapMarkers();
   const spots = curDay().spots;
-  const pts = spots.map(s => [s.lat, s.lng]);
 
-  if(pts.length > 1){
-    routeLayer.addLayer(L.polyline(pts, {color: '#ffffff', weight: 9, opacity: .95, lineJoin: 'round', lineCap: 'round'}));
-    routeLayer.addLayer(L.polyline(pts, {color: '#0b3d91', weight: 6, opacity: 1, dashArray: '1 11', lineCap: 'round', lineJoin: 'round'}));
+  if(spots.length > 1){
     for(let i = 1; i < spots.length; i++){
       const d = haversineKm(spots[i - 1], spots[i]);
-      const mid = [(spots[i - 1].lat + spots[i].lat) / 2, (spots[i - 1].lng + spots[i].lng) / 2];
-      routeLayer.addLayer(L.marker(mid, {
-        interactive: false,
-        keyboard: false,
-        icon: L.divIcon({className: 'dist-wrap', html: '<span class="dist-pill">' + fmtKm(d) + '</span>', iconSize: [0, 0], iconAnchor: [0, 0]})
-      }));
+      const el = makeMarkerEl('dist-wrap', '<span class="dist-pill">' + fmtKm(d) + '</span>', {nonInteractive: true});
+      mapMarkers.push(new maplibregl.Marker({element: el, anchor: 'center'})
+        .setLngLat([(spots[i - 1].lng + spots[i].lng) / 2, (spots[i - 1].lat + spots[i].lat) / 2])
+        .addTo(map));
     }
   }
 
   spots.forEach((s, i) => {
-    const m = L.marker([s.lat, s.lng], {
-      keyboard: false,
-      riseOnHover: true,
-      title: s.name,
-      icon: L.divIcon({
-        className: 'spot-marker-wrap',
-        html: '<div class="spot-marker"><span>' + (i + 1) + '</span></div>',
-        iconSize: [40, 48],
-        iconAnchor: [20, 48]
-      })
-    });
-    m.on('click', e => {
-      if(e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+    const el = makeMarkerEl('spot-marker-wrap', '<div class="spot-marker"><span>' + (i + 1) + '</span></div>', {title: s.name});
+    el.addEventListener('click', ev => {
+      ev.stopPropagation();
       openSpotDetail(s.id);
     });
-    markerLayer.addLayer(m);
+    el.addEventListener('pointerdown', ev => { ev.stopPropagation(); });
+    el.addEventListener('mousedown', ev => { ev.stopPropagation(); });
+    el.addEventListener('touchstart', ev => { ev.stopPropagation(); }, {passive: true});
+    mapMarkers.push(new maplibregl.Marker({element: el, anchor: 'bottom'})
+      .setLngLat([s.lng, s.lat])
+      .addTo(map));
   });
 
+  drawRoute(spots);
   if(fit) fitDay(!!animate);
 }
 
 function clearPending(){
-  if(pendingMarker && map){ map.removeLayer(pendingMarker); }
+  if(pendingMarker){ try{ pendingMarker.remove(); }catch(e){} }
   pendingMarker = null;
 }
 
@@ -1128,16 +1184,10 @@ function clearPending(){
 function openAddSpot(lat, lng){
   if(!map) return;
   clearPending();
-  pendingMarker = L.marker([lat, lng], {
-    interactive: false,
-    zIndexOffset: 500,
-    icon: L.divIcon({
-      className: 'spot-marker-wrap',
-      html: '<div class="spot-marker pending"><span>＋</span></div>',
-      iconSize: [40, 48],
-      iconAnchor: [20, 48]
-    })
-  }).addTo(map);
+  pendingMarker = new maplibregl.Marker({
+    element: makeMarkerEl('spot-marker-wrap', '<div class="spot-marker pending"><span>＋</span></div>', {nonInteractive: true}),
+    anchor: 'bottom'
+  }).setLngLat([lng, lat]).addTo(map);
 
   openModal(`
     <div class="modal-head">
@@ -1777,6 +1827,8 @@ function bindStaticEvents(){
   $('themeBtn').addEventListener('click', toggleTheme);
   $('editFlightsBtn').addEventListener('click', openFlightEdit);
   $('fitBtn').addEventListener('click', () => fitDay(true));
+  $('zoomInBtn').addEventListener('click', () => { if(map) map.easeTo({zoom: map.getZoom() + 1, duration: 200}); });
+  $('zoomOutBtn').addEventListener('click', () => { if(map) map.easeTo({zoom: map.getZoom() - 1, duration: 200}); });
   $('resetBtn').addEventListener('click', askReset);
   $('removeDayBtn').addEventListener('click', askRemoveDay);
 
