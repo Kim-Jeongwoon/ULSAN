@@ -34,18 +34,18 @@
    memo   : 사진을 눌렀을 때 오른쪽에 뜨는 짧은 메모
 ────────────────────────────────────────────────────────────────────────────── */
 const PHOTOS = [
-  { file: 'photos/01.jpg', date: '2026.01', caption: 'jan.',  pill: 'tl', memo: '1월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/02.jpg', date: '2026.02', caption: 'feb.',  pill: 'tr', memo: '2월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/03.jpg', date: '2026.03', caption: 'mar.',  pill: 'br', memo: '3월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/04.jpg', date: '2026.04', caption: 'apr.',  pill: 'tr', memo: '4월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/05.jpg', date: '2026.05', caption: 'may',   pill: 'bl', memo: '5월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/06.jpg', date: '2026.06', caption: 'jun.',  pill: 'bl', memo: '6월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/07.jpg', date: '2026.07', caption: 'jul.',  pill: 'tr', memo: '7월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/08.jpg', date: '2026.08', caption: 'aug.',  pill: 'tr', memo: '8월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/09.jpg', date: '2026.09', caption: 'sep.',  pill: 'tr', memo: '9월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/10.jpg', date: '2026.10', caption: 'oct.',  pill: 'bl', memo: '10월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/11.jpg', date: '2026.11', caption: 'nov.',  pill: 'bl', memo: '11월의 사진 메모를 여기에 적어 주세요.' },
-  { file: 'photos/12.jpg', date: '2026.12', caption: 'dec.',  pill: 'tl', memo: '12월의 사진 메모를 여기에 적어 주세요.' },
+  { file: 'photos/01.jpg', date: '2026.01', caption: 'jan.',  pill: 'tl', memo: '' },
+  { file: 'photos/02.jpg', date: '2026.02', caption: 'feb.',  pill: 'tr', memo: '' },
+  { file: 'photos/03.jpg', date: '2026.03', caption: 'mar.',  pill: 'br', memo: '' },
+  { file: 'photos/04.jpg', date: '2026.04', caption: 'apr.',  pill: 'tr', memo: '' },
+  { file: 'photos/05.jpg', date: '2026.05', caption: 'may',   pill: 'bl', memo: '' },
+  { file: 'photos/06.jpg', date: '2026.06', caption: 'jun.',  pill: 'bl', memo: '' },
+  { file: 'photos/07.jpg', date: '2026.07', caption: 'jul.',  pill: 'tr', memo: '' },
+  { file: 'photos/08.jpg', date: '2026.08', caption: 'aug.',  pill: 'tr', memo: '' },
+  { file: 'photos/09.jpg', date: '2026.09', caption: 'sep.',  pill: 'tr', memo: '' },
+  { file: 'photos/10.jpg', date: '2026.10', caption: 'oct.',  pill: 'bl', memo: '' },
+  { file: 'photos/11.jpg', date: '2026.11', caption: 'nov.',  pill: 'bl', memo: '' },
+  { file: 'photos/12.jpg', date: '2026.12', caption: 'dec.',  pill: 'tl', memo: '' },
 ];
 
 
@@ -59,11 +59,11 @@ const PHOTOS = [
    extra : 글자별 추가 스타일 (italic · weight)
 ────────────────────────────────────────────────────────────────────────────── */
 const LETTERS = [
-  { ch: '1', font: "'Titan One', 'Fredoka', sans-serif",     color: '#FF4F8B', rot: '-6deg', size: 0.92, quip: '1 year!' },
-  { ch: 'y', font: "'Pacifico', cursive",                    color: '#FF8A2B', rot: '5deg',  size: 0.78, quip: 'you & me' },
-  { ch: 'e', font: "'Bagel Fat One', 'Fredoka', sans-serif", color: '#3B7CFF', rot: '-3deg', size: 1.02, quip: 'every day' },
-  { ch: 'a', font: "'Fraunces', Georgia, serif",             color: '#1FB57A', rot: '6deg',  size: 0.96, quip: 'always', italic: true, weight: 900 },
-  { ch: 'r', font: "'Shrikhand', 'Fredoka', cursive",        color: '#9B5CFF', rot: '-4deg', size: 0.94, quip: 'right here ♥' },
+  { ch: '1', font: "'Bricolage Grotesque', 'Fredoka', sans-serif", color: '#FF4D8D', rot: '-6deg', size: 0.86, quip: '1 year!', weight: 800 },
+  { ch: 'y', font: "'Instrument Serif', Georgia, serif",            color: '#FF7A2F', rot: '5deg',  size: 0.94, quip: 'you & me', italic: true, weight: 400 },
+  { ch: 'e', font: "'Unbounded', 'Fredoka', sans-serif",            color: '#2E6BFF', rot: '-3deg', size: 0.76, quip: 'every day', weight: 800 },
+  { ch: 'a', font: "'Pixelify Sans', 'Fredoka', monospace",         color: '#19B87A', rot: '6deg',  size: 0.78, quip: 'always', weight: 600 },
+  { ch: 'r', font: "'DynaPuff', 'Fredoka', sans-serif",             color: '#8C4DFF', rot: '-4deg', size: 0.84, quip: 'right here ♥', weight: 700 },
 ];
 
 
