@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 WRAPPED · photo dump</title>
+<meta name="description" content="2026년 우리의 1년 포토덤프 — 체커보드 포토덤프와 1주년 편지.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%80%3C/text%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!--
+  ────────────────────────────────────────────────────────────────────────────
+   2026 WRAPPED · photo dump  (1주년 체커보드 포토덤프)
+  ────────────────────────────────────────────────────────────────────────────
+   ■ 글·사진 바꾸는 곳 → data.js  (PHOTOS · NUMBERS · OBJECTS · LETTER)
+   ■ 실제 사진 넣는 곳 → photos/01.jpg ~ photos/12.jpg
+       (파일을 넣기만 하면 같은 번호 사진이 자동으로 바뀝니다)
+   ■ 그 밖의 구조: style.css (디자인) · app.js (클릭·모달 동작)
+  ────────────────────────────────────────────────────────────────────────────
+-->
+
+<main class="stage">
+  <div class="board" id="board" aria-label="2026 포토덤프 체커보드"></div>
+  <p class="footnote"><b>2026 WRAPPED · photo dump</b> — 사진을 누르면 크게, 하트 봉투를 누르면 1주년 편지가 열려요</p>
+</main>
+
+<!-- ── 사진 라이트박스 ─────────────────────────────────────────────────────── -->
+<div class="modal" id="photoModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="사진 크게 보기">
+  <div class="backdrop" data-close></div>
+  <div class="lightbox" role="document">
+    <button class="x" type="button" data-close aria-label="닫기">✕</button>
+    <div class="lb-img"><img id="lbImg" alt=""></div>
+    <div class="lb-info">
+      <span class="lb-date" id="lbDate">2026.01</span>
+      <h2 id="lbCaption"></h2>
+      <p class="lb-memo" id="lbMemo"></p>
+      <div class="lb-nav">
+        <button type="button" id="lbPrev" aria-label="이전 사진">←</button>
+        <span id="lbCount">01 / 12</span>
+        <button type="button" id="lbNext" aria-label="다음 사진">→</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 1주년 편지 ──────────────────────────────────────────────────────────── -->
+<div class="modal" id="letterModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="1주년 편지">
+  <div class="backdrop" data-close></div>
+  <article class="letter" role="document">
+    <button class="x" type="button" data-close aria-label="닫기">✕</button>
+    <img class="letter-seal" src="assets/objects/envelope.webp" alt="">
+    <div class="letter-head"><span id="letterDate"></span> · ONE YEAR</div>
+    <h2 id="letterTitle"></h2>
+    <div class="letter-body" id="letterBody"></div>
+    <div class="letter-sign" id="letterSign"></div>
+    <p class="letter-hint" id="letterHint"></p>
+  </article>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
