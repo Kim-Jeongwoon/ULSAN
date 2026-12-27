@@ -1,31 +1,32 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   2026 WRAPPED · photo dump — app.js
-   data.js 의 PHOTOS / NUMBERS / OBJECTS / LETTER 를 읽어 체커보드를 그리고
+   1 year · photo dump — app.js
+   data.js 의 PHOTOS / LETTERS / OBJECTS / LETTER 를 읽어 체커보드를 그리고
    사진 라이트박스 · 1주년 편지 모달 · 오브제 말풍선 동작을 붙입니다.
    ═══════════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
-  /* 체커보드 25칸 중 '흰 칸'(짝수 번째 칸)의 종류 — 왼쪽 위부터 순서대로.
-     index 0,2,4,...,24  →  num,obj,obj,num,obj,obj,num,obj,obj,num,obj,obj,obj
+  /* 체커보드 25칸 중 '옅은 흰 칸'(짝수 번째 칸, 왼쪽 위부터)의 종류:
+     index 0,2,4,...,24  →  글자, 오브제, 오브제, 글자, 오브제, 오브제, 글자, 오브제, 오브제, 글자, 오브제, 오브제, 글자
      (data.js 맨 위 주석의 배치도와 같은 순서입니다) */
-  var WHITE_KINDS = ['num', 'obj', 'obj', 'num', 'obj', 'obj', 'num', 'obj', 'obj', 'num', 'obj', 'obj', 'obj'];
+  var LIGHT_KINDS = ['char', 'obj', 'obj', 'char', 'obj', 'obj', 'char', 'obj', 'obj', 'char', 'obj', 'obj', 'char'];
   var TOTAL = 25;
 
   var board = document.getElementById('board');
-  /* 실제 사진이 있으면 그 경로로, 없으면 미리보기(fallback)로 채워지는 배열 */
-  var resolved = PHOTOS.map(function (p) { return p.fallback || p.file; });
+  /* 실제 사진이 있으면 그 경로로 채워지는 배열 (없으면 빈 연라벤더 칸 유지) */
+  var loaded = PHOTOS.map(function () { return false; });
+  var resolved = PHOTOS.map(function (p) { return p.file || ''; });
 
-  var numIdx = 0, objIdx = 0, photoIdx = 0;
+  var charIdx = 0, objIdx = 0, photoIdx = 0;
 
   /* ── 체커보드 만들기 ─────────────────────────────────────────────────── */
   for (var i = 0; i < TOTAL; i++) {
-    var isWhite = (i % 2 === 0);
+    var isLight = (i % 2 === 0);
     var cell;
 
-    if (isWhite) {
-      var kind = WHITE_KINDS[Math.floor(i / 2)];
-      cell = buildWhiteCell(kind);
+    if (isLight) {
+      var kind = LIGHT_KINDS[Math.floor(i / 2)];
+      cell = (kind === 'char') ? buildCharCell() : buildObjCell();
     } else {
       cell = buildPhotoCell(photoIdx);
       photoIdx++;
@@ -39,7 +40,7 @@
     requestAnimationFrame(function () { board.classList.add('ready'); });
   });
 
-  /* ── 사진 칸 ─────────────────────────────────────────────────────────── */
+  /* ── 사진 칸 (진한 연라벤더 · 1~12월) ────────────────────────────────── */
   function buildPhotoCell(idx) {
     var p = PHOTOS[idx];
     var btn = document.createElement('button');
@@ -50,27 +51,29 @@
 
     var ph = document.createElement('span');
     ph.className = 'ph';
+
+    /* 사진이 아직 없을 때 보이는 은은한 번호 */
+    var num = document.createElement('span');
+    num.className = 'ph-num';
+    num.textContent = pad2(idx + 1);
+    ph.appendChild(num);
+
     var img = document.createElement('img');
     img.alt = p.caption || '';
     img.decoding = 'async';
     img.draggable = false;
-    img.src = p.fallback || p.file;
+    img.addEventListener('load', function () {
+      loaded[idx] = true;
+      resolved[idx] = p.file;
+      btn.classList.add('has-photo');
+    });
     img.addEventListener('error', function () {
-      /* 미리보기마저 없으면 회색 칸으로 (깨진 아이콘 방지) */
-      img.style.visibility = 'hidden';
+      /* 파일이 아직 없으면 조용히 연라벤더 칸 + 번호로 (깨진 아이콘 방지) */
+      img.removeAttribute('src');
     });
     ph.appendChild(img);
+    if (p.file) img.src = p.file;
     btn.appendChild(ph);
-
-    /* 실제 사진(photos/01.jpg …)이 있으면 자동으로 교체 */
-    if (p.file && p.file !== p.fallback) {
-      var probe = new Image();
-      probe.onload = function () {
-        resolved[idx] = p.file;
-        img.src = p.file;
-      };
-      probe.src = p.file;
-    }
 
     if (p.caption) {
       var pill = document.createElement('span');
@@ -79,50 +82,72 @@
       btn.appendChild(pill);
     }
 
-    btn.addEventListener('click', function () { openPhoto(idx); });
+    btn.addEventListener('click', function () {
+      if (loaded[idx]) {
+        openPhoto(idx);
+      } else {
+        boing(num);
+        quip(btn, 'coming soon ♥');
+      }
+    });
     return btn;
   }
 
-  /* ── 흰 칸 (숫자 / 오브제 / 편지 봉투) ───────────────────────────────── */
-  function buildWhiteCell(kind) {
+  /* ── 옅은 흰 칸: 대각선 글자 1 · y · e · a · r ───────────────────────── */
+  function buildCharCell() {
+    var L = LETTERS[charIdx++];
     var btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'cell white';
-    btn.dataset.kind = kind;
+    btn.className = 'cell light char-cell';
+    btn.dataset.char = L.ch;
 
-    if (kind === 'num') {
-      var n = NUMBERS[numIdx++];
-      var num = document.createElement('span');
-      num.className = 'num';
-      num.textContent = n.digit;
-      num.style.color = n.color || '#151515';
-      btn.setAttribute('aria-label', '숫자 ' + n.digit + ' — 톡');
-      btn.appendChild(num);
-      btn.addEventListener('click', function () {
-        boing(num);
-        quip(btn, n.quip);
-      });
-      return btn;
-    }
+    var g = document.createElement('span');
+    g.className = 'glyph';
+    g.textContent = L.ch;
+    g.style.fontFamily = L.font;
+    g.style.color = L.color;
+    g.style.setProperty('--rot', L.rot || '0deg');
+    g.style.setProperty('--k', String(L.size || 0.85));
+    if (L.italic) g.style.fontStyle = 'italic';
+    if (L.weight) g.style.fontWeight = String(L.weight);
+    g.setAttribute('aria-hidden', 'true');
+    btn.appendChild(g);
 
+    btn.setAttribute('aria-label', L.ch + ' — ' + (L.quip || '톡'));
+    btn.addEventListener('click', function () {
+      boing(g);
+      quip(btn, L.quip);
+    });
+    return btn;
+  }
+
+  /* ── 옅은 흰 칸: 오브제 8개 (날개 하트 = 편지 버튼) ──────────────────── */
+  function buildObjCell() {
     var o = OBJECTS[objIdx++];
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cell light obj-cell';
     btn.dataset.obj = String(objIdx - 1);
+
     var img = document.createElement('img');
     img.className = 'obj';
     img.src = o.img;
     img.alt = o.alt || '';
     img.draggable = false;
     img.decoding = 'async';
+    img.style.setProperty('--ow', String((o.w || 72) / 100));
+    img.style.setProperty('--oh', String((o.h || 72) / 100));
     btn.appendChild(img);
 
     if (o.letter) {
       btn.classList.add('letter-cell');
-      btn.setAttribute('aria-label', (o.alt || '편지 봉투') + ' — 1주년 편지 열기');
-      if (o.pill) {
-        var pill = document.createElement('span');
-        pill.className = 'pill tr';
-        pill.textContent = o.pill;
-        btn.appendChild(pill);
+      btn.setAttribute('aria-label', (o.alt || '하트') + ' — 1주년 편지 열기');
+      if (o.hint) {
+        var hint = document.createElement('span');
+        hint.className = 'hint';
+        hint.textContent = o.hint;
+        hint.setAttribute('aria-hidden', 'true');
+        btn.appendChild(hint);
       }
       btn.addEventListener('click', function () {
         boing(img, 520);
@@ -199,6 +224,8 @@
 
   /* ── 사진 라이트박스 ─────────────────────────────────────────────────── */
   var lbImg = document.getElementById('lbImg');
+  var lbPh = document.getElementById('lbPh');
+  var lbPhNum = document.getElementById('lbPhNum');
   var lbDate = document.getElementById('lbDate');
   var lbCaption = document.getElementById('lbCaption');
   var lbMemo = document.getElementById('lbMemo');
@@ -211,12 +238,22 @@
     var len = PHOTOS.length;
     curPhoto = ((i % len) + len) % len;
     var p = PHOTOS[curPhoto];
-    lbImg.src = resolved[curPhoto];
-    lbImg.alt = p.caption || '사진';
     lbDate.textContent = p.date || '';
     lbCaption.textContent = p.caption || '';
     lbMemo.textContent = p.memo || '';
     lbCount.textContent = pad2(curPhoto + 1) + ' / ' + pad2(len);
+
+    if (loaded[curPhoto]) {
+      lbImg.src = resolved[curPhoto];
+      lbImg.alt = p.caption || '사진';
+      lbImg.hidden = false;
+      lbPh.hidden = true;
+    } else {
+      lbImg.hidden = true;
+      lbImg.removeAttribute('src');
+      lbPh.hidden = false;
+      lbPhNum.textContent = pad2(curPhoto + 1);
+    }
   }
 
   function openPhoto(i) {
