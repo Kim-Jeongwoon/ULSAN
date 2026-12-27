@@ -79,6 +79,13 @@
       var pill = document.createElement('span');
       pill.className = 'pill ' + (p.pill || 'bl');
       pill.textContent = p.caption;
+      /* 이모지만 있는 캡션(예: 🍈)과 한자·일본어 구두점이 섞인 캡션(예: 。。。愛)은
+         폴백 폰트 글자가 작아 보여서 살짝 키워 렌더링 (style.css 의 .pill-emoji / .pill-cjk) */
+      if (/^[\p{Extended_Pictographic}\uFE0E\uFE0F\s]+$/u.test(p.caption)) {
+        pill.classList.add('pill-emoji');
+      } else if (/[\u3000-\u30FF\u3400-\u9FFF\uFF00-\uFFEF]/.test(p.caption)) {
+        pill.classList.add('pill-cjk');
+      }
       btn.appendChild(pill);
     }
 

@@ -34,18 +34,18 @@
    memo   : 사진을 눌렀을 때 오른쪽에 뜨는 짧은 메모
 ────────────────────────────────────────────────────────────────────────────── */
 const PHOTOS = [
-  { file: 'photos/01.jpg', date: '2026.01', caption: 'jan.',  pill: 'tl', memo: '' },
-  { file: 'photos/02.jpg', date: '2026.02', caption: 'feb.',  pill: 'tr', memo: '' },
-  { file: 'photos/03.jpg', date: '2026.03', caption: 'mar.',  pill: 'br', memo: '' },
-  { file: 'photos/04.jpg', date: '2026.04', caption: 'apr.',  pill: 'tr', memo: '' },
-  { file: 'photos/05.jpg', date: '2026.05', caption: 'may',   pill: 'bl', memo: '' },
-  { file: 'photos/06.jpg', date: '2026.06', caption: 'jun.',  pill: 'bl', memo: '' },
-  { file: 'photos/07.jpg', date: '2026.07', caption: 'jul.',  pill: 'tr', memo: '' },
-  { file: 'photos/08.jpg', date: '2026.08', caption: 'aug.',  pill: 'tr', memo: '' },
-  { file: 'photos/09.jpg', date: '2026.09', caption: 'sep.',  pill: 'tr', memo: '' },
-  { file: 'photos/10.jpg', date: '2026.10', caption: 'oct.',  pill: 'bl', memo: '' },
-  { file: 'photos/11.jpg', date: '2026.11', caption: 'nov.',  pill: 'bl', memo: '' },
-  { file: 'photos/12.jpg', date: '2026.12', caption: 'dec.',  pill: 'tl', memo: '' },
+  { file: 'photos/01.jpg', date: '2026.01', caption: 'first date',  pill: 'tl', memo: '' },
+  { file: 'photos/02.jpg', date: '2026.02', caption: 'hbd my bo',   pill: 'tr', memo: '' },
+  { file: 'photos/03.jpg', date: '2026.03', caption: 'first trip',  pill: 'br', memo: '' },
+  { file: 'photos/04.jpg', date: '2026.04', caption: '100 dayssss', pill: 'tr', memo: '' },
+  { file: 'photos/05.jpg', date: '2026.05', caption: 'tied up',     pill: 'bl', memo: '' },
+  { file: 'photos/06.jpg', date: '2026.06', caption: 'hometown♡',   pill: 'bl', memo: '' },
+  { file: 'photos/07.jpg', date: '2026.07', caption: 'Osakasaka',   pill: 'tr', memo: '' },
+  { file: 'photos/08.jpg', date: '2026.08', caption: 'twin scarf',  pill: 'tr', memo: '' },
+  { file: 'photos/09.jpg', date: '2026.09', caption: '🍈',           pill: 'tr', memo: '' },
+  { file: 'photos/10.jpg', date: '2026.10', caption: 'my bday!',    pill: 'bl', memo: '' },
+  { file: 'photos/11.jpg', date: '2026.11', caption: 'sweeeeets',   pill: 'bl', memo: '' },
+  { file: 'photos/12.jpg', date: '2026.12', caption: '。。。愛',      pill: 'tl', memo: '' },
 ];
 
 
