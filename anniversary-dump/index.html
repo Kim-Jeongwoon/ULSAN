@@ -10,7 +10,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Instrument+Serif:ital@1&family=Unbounded:wght@800&family=Pixelify+Sans:wght@600&family=DynaPuff:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500&family=DM+Sans:opsz,wght@9..40,400;9..40,500&family=Outfit:wght@500&family=Manrope:wght@500&family=Sora:wght@500&family=Noto+Sans+KR:wght@400;500;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <!-- 알약 캡션용 폴백: 한자·일본어 구두점·하트(♡)와 멜론 이모지(🍈)만 아주 작게 서브셋 -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;600;700&text=%E2%99%A1%E3%80%82%E6%84%9B&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%8D%88&display=swap" rel="stylesheet">
@@ -30,8 +30,22 @@
 -->
 
 <main class="stage">
+  <!-- ── 매거진 헤더 (보드 위) ─────────────────────────────────────────────── -->
+  <header class="masthead">
+    <p class="masthead-eyebrow">woon &amp; bo</p>
+    <div class="masthead-row">
+      <h1 class="masthead-title">Happy 1st year!</h1>
+      <span class="masthead-badge">2025.12.31 — 2026.12.31</span>
+    </div>
+  </header>
+
   <div class="board" id="board" aria-label="2026 포토덤프 체커보드"></div>
-  <p class="footnote"><b>2026 WRAPPED · photo dump</b> — 사진을 누르면 크게, 날개 하트(open letter ♥)를 누르면 1주년 편지가 열려요</p>
+
+  <!-- ── 하단 바 (보드 아래) ────────────────────────────────────────────────── -->
+  <footer class="colophon">
+    <p class="colophon-note">tap any photo · our 12 moments</p>
+    <button class="letter-btn" id="openLetterBtn" type="button">open letter <span class="heart" aria-hidden="true">♥</span></button>
+  </footer>
 </main>
 
 <!-- ── 사진 라이트박스 ─────────────────────────────────────────────────────── -->

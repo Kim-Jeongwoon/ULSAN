@@ -50,20 +50,21 @@ const PHOTOS = [
 
 
 /* ── 2. 대각선 글자 5개:  1 · y · e · a · r ─────────────────────────────────
+   IMG_5585의 '2 0 2 5'처럼 기울기 없이(0deg) 똑바로, 깔끔한 모던 산세리프 5종.
    ch    : 글자
    font  : 글꼴 (index.html 에서 로드하는 Google Fonts — 모두 서로 다른 5종)
-   color : 글자 색
-   rot   : 살짝 기울인 각도
-   size  : 칸 크기 대비 글자 크기 배율
+   color : 글자 색 (연라벤더 #EAE1F5 위에서 부드럽지만 또렷한 뮤트 톤)
+   size  : 칸 크기 대비 글자 크기 배율 (여백 넉넉하게)
+   dx·dy : 잉크(글자 모양) 자체를 칸 정중앙에 놓기 위한 광학 보정 (칸 크기 대비 비율)
+   weight: 글자 무게
    quip  : 눌렀을 때 톡 튀어나오는 한 줄 말풍선
-   extra : 글자별 추가 스타일 (italic · weight)
 ────────────────────────────────────────────────────────────────────────────── */
 const LETTERS = [
-  { ch: '1', font: "'Bricolage Grotesque', 'Fredoka', sans-serif", color: '#FF4D8D', rot: '-6deg', size: 0.86, quip: '1 year!', weight: 800 },
-  { ch: 'y', font: "'Instrument Serif', Georgia, serif",            color: '#FF7A2F', rot: '5deg',  size: 0.94, quip: 'you & me', italic: true, weight: 400 },
-  { ch: 'e', font: "'Unbounded', 'Fredoka', sans-serif",            color: '#2E6BFF', rot: '-3deg', size: 0.76, quip: 'every day', weight: 800 },
-  { ch: 'a', font: "'Pixelify Sans', 'Fredoka', monospace",         color: '#19B87A', rot: '6deg',  size: 0.78, quip: 'always', weight: 600 },
-  { ch: 'r', font: "'DynaPuff', 'Fredoka', sans-serif",             color: '#8C4DFF', rot: '-4deg', size: 0.84, quip: 'right here ♥', weight: 700 },
+  { ch: '1', font: "'Plus Jakarta Sans', 'Fredoka', sans-serif", color: '#D06D92', size: 0.62, dx: 0.022,  dy: -0.018, quip: '1 year!',       weight: 500 },
+  { ch: 'y', font: "'DM Sans', 'Fredoka', sans-serif",            color: '#DB8245', size: 0.76, dx: 0.005,  dy: -0.136, quip: 'you & me',      weight: 400 },
+  { ch: 'e', font: "'Outfit', 'Fredoka', sans-serif",             color: '#7085B1', size: 0.76, dx: 0.001,  dy: -0.095, quip: 'every day',     weight: 500 },
+  { ch: 'a', font: "'Manrope', 'Fredoka', sans-serif",            color: '#6E9A82', size: 0.72, dx: 0.005,  dy: -0.081, quip: 'always',        weight: 500 },
+  { ch: 'r', font: "'Sora', 'Fredoka', sans-serif",               color: '#8E5B46', size: 0.70, dx: -0.024, dy: -0.041, quip: 'right here ♥',  weight: 500 },
 ];
 
 

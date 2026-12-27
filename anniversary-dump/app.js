@@ -113,8 +113,9 @@
     g.textContent = L.ch;
     g.style.fontFamily = L.font;
     g.style.color = L.color;
-    g.style.setProperty('--rot', L.rot || '0deg');
-    g.style.setProperty('--k', String(L.size || 0.85));
+    g.style.setProperty('--k', String(L.size || 0.7));
+    g.style.setProperty('--dx', String(L.dx || 0));
+    g.style.setProperty('--dy', String(L.dy || 0));
     if (L.italic) g.style.fontStyle = 'italic';
     if (L.weight) g.style.fontWeight = String(L.weight);
     g.setAttribute('aria-hidden', 'true');
@@ -284,6 +285,12 @@
       document.getElementById('letterHint').textContent = LETTER.hint || '';
     }
     openModal(letterModal);
+  }
+
+  /* ── 하단 편지 버튼 (open letter ♥) ──────────────────────────────────── */
+  var openLetterBtn = document.getElementById('openLetterBtn');
+  if (openLetterBtn) {
+    openLetterBtn.addEventListener('click', function () { openLetter(); });
   }
 
   /* ── 키보드 ──────────────────────────────────────────────────────────── */
