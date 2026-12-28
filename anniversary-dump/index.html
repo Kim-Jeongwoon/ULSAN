@@ -6,6 +6,13 @@
 <title>1 year · photo dump</title>
 <meta name="description" content="2026년 우리의 1년 체커보드 포토덤프 — 연라벤더 체커보드, 1 year, 그리고 1주년 편지.">
 <meta name="theme-color" content="#fcfaff">
+<script>
+  /* v7 카운트다운 오프닝 — ?preview=1 이면 잠금 없이 체커보드 본 페이지를 바로 보여 줍니다.
+     (그 밖에는 html.cd-lock 이 붙어 체커보드 stage 를 숨기고 카운트다운만 보입니다) */
+  (function () {
+    if (!/[?&]preview=1(&|$)/.test(location.search)) document.documentElement.classList.add('cd-lock');
+  })();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%9C%3C/text%3E%3C/svg%3E">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +21,8 @@
 <!-- 알약 캡션용 폴백: 한자·일본어 구두점·하트(♡)와 멜론 이모지(🍈)만 아주 작게 서브셋 -->
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;600;700&text=%E2%99%A1%E3%80%82%E6%84%9B&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%8D%88&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261228v6">
+<link rel="stylesheet" href="style.css?v=20261228v7">
+<link rel="stylesheet" href="countdown.css?v=20261228v7">
 </head>
 <body>
 
@@ -28,6 +36,68 @@
    ■ 그 밖의 구조: style.css (디자인) · app.js (클릭·모달 동작)
   ────────────────────────────────────────────────────────────────────────────
 -->
+
+<!-- ── v7 카운트다운 오프닝 (2026.12.31 00:00 KST 잠금 해제) ──────────────── -->
+<section class="countdown" id="countdown" data-state="locked" aria-label="1주년 카운트다운">
+  <div class="cd-checker cd-checker-top" aria-hidden="true"></div>
+
+  <div class="cd-body">
+    <header class="cd-masthead">
+      <p class="masthead-eyebrow cd-eyebrow">woon &amp; bo</p>
+      <h1 class="masthead-title cd-title">Happy 1st year!</h1>
+      <span class="masthead-badge cd-badge">2025.12.31 — 2026.12.31</span>
+    </header>
+
+    <div class="cd-stage">
+      <!-- 걷는 중 (잠긴 상태): 카드 윗 테두리 위로 아장아장 -->
+      <div class="cd-walk" id="cdWalk" aria-hidden="true">
+        <span class="cd-walker cd-walker-1" id="cdWalker1" data-f="0">
+          <img class="cd-f0" src="assets/sprites/c2-frame1.png" alt="" draggable="false">
+          <img class="cd-f1" src="assets/sprites/c2-frame2.png" alt="" draggable="false">
+        </span>
+        <span class="cd-walker cd-walker-2" id="cdWalker2" data-f="0">
+          <img class="cd-f0" src="assets/sprites/c1-frame1.png" alt="" draggable="false">
+          <img class="cd-f1" src="assets/sprites/c1-frame2.png" alt="" draggable="false">
+        </span>
+      </div>
+
+      <!-- 도착 완료 (열린 상태): 정면 웃는 두 캐릭터 + 둥실거리는 핑크 하트 -->
+      <div class="cd-arrived" id="cdArrived" aria-hidden="true">
+        <img class="cd-duo" src="assets/sprites/open-duo.png" alt="" draggable="false">
+        <img class="cd-hearts" src="assets/sprites/open-hearts.png" alt="" draggable="false">
+      </div>
+
+      <!-- 타이머 카드 -->
+      <div class="cd-card" role="timer" aria-label="1주년까지 남은 시간">
+        <div class="cd-timer">
+          <div class="cd-unit"><span class="cd-num" id="cdDays">02</span><span class="cd-label">DAYS</span></div>
+          <span class="cd-colon" aria-hidden="true"><i></i><i></i></span>
+          <div class="cd-unit"><span class="cd-num" id="cdHrs">11</span><span class="cd-label">HRS</span></div>
+          <span class="cd-colon" aria-hidden="true"><i></i><i></i></span>
+          <div class="cd-unit"><span class="cd-num" id="cdMin">32</span><span class="cd-label">MIN</span></div>
+          <span class="cd-colon" aria-hidden="true"><i></i><i></i></span>
+          <div class="cd-unit"><span class="cd-num" id="cdSec">18</span><span class="cd-label">SEC</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cd-cta">
+      <button class="cd-btn cd-btn-locked" id="cdLockedBtn" type="button" disabled aria-disabled="true">
+        <svg class="cd-lock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5.2" y="10.6" width="13.6" height="9.6" rx="2.2"/>
+          <path d="M8.3 10.6V8.1a3.7 3.7 0 0 1 7.4 0v2.5"/>
+        </svg>
+        <span>locked until 12.31 00:00</span>
+      </button>
+      <p class="cd-note cd-note-locked">opens at midnight · KST</p>
+
+      <button class="cd-btn cd-btn-open" id="cdOpenBtn" type="button">open our 2026 <span class="cd-arrow" aria-hidden="true">→</span><span class="cd-heart" aria-hidden="true">♥</span></button>
+      <p class="cd-note cd-note-open">it is finally here · tap to enter</p>
+    </div>
+  </div>
+
+  <div class="cd-checker cd-checker-bottom" aria-hidden="true"></div>
+</section>
 
 <main class="stage">
   <!-- ── 매거진 헤더 (보드 위) ─────────────────────────────────────────────── -->
@@ -84,7 +154,8 @@
   </article>
 </div>
 
-<script src="data.js?v=20261228v6"></script>
-<script src="app.js?v=20261228v6"></script>
+<script src="data.js?v=20261228v7"></script>
+<script src="app.js?v=20261228v7"></script>
+<script src="countdown.js?v=20261228v7"></script>
 </body>
 </html>
