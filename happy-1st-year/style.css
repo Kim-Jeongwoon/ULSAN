@@ -1,0 +1,668 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   1 year · photo dump — style.css
+   피그마 시안 그대로: 연라벤더(#DED3EE) 칸 + 옅은 연라벤더(#EAE1F5) 칸이
+   번갈아 나오는 5×5 체커보드. 대각선에 알록달록 1 y e a r, 나머지 옅은 칸에 오브제 8개.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root{
+  --pill-font: "Fredoka", "Noto Sans JP", "Apple SD Gothic Neo", "Noto Sans CJK KR",
+               "Hiragino Sans", "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji", sans-serif;
+  --display-font: "Instrument Sans", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sans-font: "DM Sans", "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ink: #181818;
+  --paper: #ffffff;
+  --page: #fcfaff;       /* 페이지 바깥 바탕 — 아주 은은한 초연라벤더 */
+  --lav: #ded3ee;        /* 진한 연라벤더 — 1~12월 사진 칸 */
+  --lav-soft: #eae1f5;   /* 옅은 연라벤더 — 1 y e a r · 오브제 칸 */
+  --lav-num: #cbbde4;    /* 사진 칸 빈 자리의 은은한 번호 */
+  --muted: #7a7289;
+  --ease: cubic-bezier(.22,.8,.25,1);
+
+  /* 보드 한 변의 길이 → 칸 크기(--cw)로 환산해서 글자·알약 크기에 씁니다.
+     데스크톱에서는 헤더 + 보드 + 하단 바가 100vh 안에 스크롤 없이 들어오도록
+     세로 여유(헤더·푸터·여백)를 뺀 높이를 기준으로 잡습니다. */
+  --board: min(88vw, calc(100dvh - 206px), 900px);
+  --cw: calc(var(--board) / 5);
+}
+
+*{ box-sizing: border-box; }
+
+html, body{ margin: 0; padding: 0; }
+
+body{
+  background: var(--page);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard",
+               "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(14px, 2vh, 22px) 0 calc(env(safe-area-inset-bottom, 0px) + clamp(14px, 2vh, 22px));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage{
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(11px, 1.9vh, 16px);
+  padding: 0 4px;
+}
+
+/* ── 매거진 헤더 (보드 바로 위) ─────────────────────────────────────────── */
+.masthead{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(5px, .9vh, 8px);
+  width: var(--board);
+  max-width: 100%;
+  text-align: center;
+}
+.masthead-eyebrow{
+  margin: 0;
+  font-family: var(--sans-font);
+  font-size: clamp(9.5px, calc(var(--board) * .0165), 11px);
+  font-weight: 500;
+  letter-spacing: .34em;
+  text-indent: .34em;      /* 자간만큼 기울어진 시각 중심 보정 */
+  line-height: 1;
+  color: var(--muted);
+}
+.masthead-row{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, calc(var(--board) * .022), 14px);
+  flex-wrap: wrap;
+}
+.masthead-title{
+  margin: 0;
+  font-family: var(--display-font);
+  font-size: clamp(26px, calc(var(--board) * .060), 38px);
+  font-weight: 600;
+  letter-spacing: -.035em;
+  line-height: 1;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.masthead-badge{
+  display: inline-flex;
+  align-items: center;
+  padding: .42em .95em .46em;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: #ffffff;
+  font-family: var(--sans-font);
+  font-size: clamp(10px, calc(var(--board) * .0205), 12.5px);
+  font-weight: 500;
+  letter-spacing: .045em;
+  line-height: 1.15;
+  color: var(--ink);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 하단 바 (보드 바로 아래): 안내 한 줄 + 편지 열기 알약 버튼 ─────────── */
+.colophon{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(7px, 1.1vh, 10px);
+}
+.colophon-note{
+  margin: 0;
+  font-family: var(--sans-font);
+  font-size: clamp(10px, calc(var(--board) * .019), 11.5px);
+  font-weight: 500;
+  letter-spacing: .065em;
+  line-height: 1.2;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.letter-btn{
+  display: inline-flex;
+  align-items: center;
+  gap: .32em;
+  padding: .5em 1.15em .54em;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: var(--sans-font);
+  font-size: clamp(11.5px, calc(var(--board) * .0215), 13px);
+  font-weight: 500;
+  letter-spacing: .015em;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease, transform .2s var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.letter-btn .heart{
+  font-size: .92em;
+  color: #d06d92;
+  transform: translateY(-1px);
+  transition: color .2s ease;
+}
+.letter-btn:hover{ background: var(--ink); color: #ffffff; transform: translateY(-1px); }
+.letter-btn:hover .heart{ color: #f4b8cd; }
+.letter-btn:active{ transform: translateY(0) scale(.98); }
+.letter-btn:focus-visible{ outline: 2.5px solid #9B5CFF; outline-offset: 3px; }
+
+/* ── 체커보드 보드 ──────────────────────────────────────────────────────── */
+.board{
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0;
+  width: var(--board);
+  aspect-ratio: 1 / 1;
+  background: var(--lav-soft);
+  overflow: visible;              /* 알약이 이웃 칸 위로 살짝 걸치므로 자르지 않음 */
+  isolation: isolate;
+}
+
+.cell{
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--lav-soft);
+  color: inherit;
+  font: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .5s ease, transform .5s var(--ease);
+}
+.board.ready .cell{ opacity: 1; transform: none; }
+.cell:focus-visible{ outline: 2.5px solid #9B5CFF; outline-offset: -4px; z-index: 20; }
+
+/* ── 사진 칸 (진한 연라벤더 · 1~12월) ───────────────────────────────────── */
+.cell.photo{ cursor: zoom-in; background: var(--lav); }
+
+.cell.photo .ph{
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+}
+.cell.photo .ph img{
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .45s ease, transform .65s var(--ease);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.cell.photo.has-photo .ph img{ opacity: 1; }
+.cell.photo.has-photo:hover .ph img{ transform: scale(1.045); }
+.cell.photo.has-photo:active .ph img{ transform: scale(1.01); }
+
+/* 사진이 아직 없을 때: 아주 은은한 번호 (01~12) */
+.ph-num{
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: "Fredoka", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 600;
+  font-size: calc(var(--cw) * .30);
+  letter-spacing: .02em;
+  line-height: 1;
+  color: var(--lav-num);
+  user-select: none;
+  pointer-events: none;
+  transition: opacity .35s ease, transform .3s var(--ease);
+}
+.cell.photo.has-photo .ph-num{ opacity: 0; }
+.cell.photo:not(.has-photo):hover .ph-num{ transform: scale(1.06); }
+
+/* ── 알약(pill) 캡션 ────────────────────────────────────────────────────── */
+.pill{
+  position: absolute;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--cw) * .5);
+  padding: .36em .82em .4em;
+  background: #ffffff;
+  color: var(--ink);
+  border: clamp(1.3px, calc(var(--cw) * .0115), 2.4px) solid var(--ink);
+  border-radius: 999px;
+  font-family: var(--pill-font);
+  font-size: clamp(9.5px, calc(var(--cw) * .084), 15px);
+  font-weight: 500;
+  letter-spacing: -.005em;
+  line-height: 1.12;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  transition: transform .28s var(--ease);
+}
+.cell.photo:hover .pill{ transform: translateY(-2px) rotate(-1.5deg); }
+
+/* 피그마 시안의 알약 걸침 위치 그대로 (칸 크기 기준 비율) */
+.pill.tl{ left:  calc(var(--cw) * -.22); top:    calc(var(--cw) * .07); }
+.pill.tr{ right: calc(var(--cw) * -.37); top:    calc(var(--cw) * .10); }
+.pill.bl{ left:  calc(var(--cw) * -.19); bottom: calc(var(--cw) * .13); }
+.pill.br{ right: calc(var(--cw) * -.28); bottom: calc(var(--cw) * .09); }
+
+/* 이모지만 있는 알약(🍈)과 한자·일본어 구두점이 섞인 알약(。。。愛)은
+   폴백 폰트 글자가 작아 보이므로 살짝 키워서 또렷하게 */
+.pill.pill-emoji{
+  font-size: clamp(12px, calc(var(--cw) * .102), 18.5px);
+  letter-spacing: 0;
+  padding: .16em .5em .2em;
+}
+.pill.pill-cjk{
+  font-size: clamp(10.5px, calc(var(--cw) * .092), 16.5px);
+  letter-spacing: 0;
+}
+
+/* ── 옅은 연라벤더 칸 (1 y e a r · 오브제) ──────────────────────────────── */
+.cell.light{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--lav-soft);
+}
+/* 글자의 아랫부분(꼬리 등)이 옆 칸 위로 살짝 넘어가도 잘리지 않게 위로 올림 */
+.cell.char-cell{ z-index: 2; }
+
+/* 대각선 글자 1 · y · e · a · r — IMG_5585처럼 기울기 0deg, 똑바로 정렬 */
+.glyph{
+  --tx: calc(var(--cw) * var(--dx, 0));
+  --ty: calc(var(--cw) * var(--dy, 0));
+  display: block;
+  font-weight: 500;
+  font-style: normal;
+  font-size: calc(var(--cw) * var(--k, .7));
+  line-height: 1;
+  letter-spacing: 0;
+  transform: translate(var(--tx), var(--ty));
+  transition: transform .3s var(--ease);
+  user-select: none;
+  -webkit-user-drag: none;
+  paint-order: stroke fill;
+}
+.cell.light:hover .glyph{ transform: translate(var(--tx), var(--ty)) scale(1.04); }
+.boing.glyph{ animation: boing-pop .68s var(--ease); }
+@keyframes boing-pop{
+  0%   { transform: translate(var(--tx), var(--ty)) scale(1); }
+  24%  { transform: translate(var(--tx), var(--ty)) scale(1.13); }
+  44%  { transform: translate(var(--tx), var(--ty)) scale(.94); }
+  64%  { transform: translate(var(--tx), var(--ty)) scale(1.06); }
+  82%  { transform: translate(var(--tx), var(--ty)) scale(.985); }
+  100% { transform: translate(var(--tx), var(--ty)) scale(1); }
+}
+
+/* 오브제 */
+.obj{
+  display: block;
+  width: calc(var(--cw) * var(--ow, .72));
+  height: calc(var(--cw) * var(--oh, .72));
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  transform-origin: 50% 58%;
+  transition: transform .3s var(--ease);
+}
+.cell.light:hover .obj{ transform: scale(1.05) rotate(-2.5deg); }
+
+/* ── 톡 튀는 애니메이션 (오브제 클릭) ───────────────────────────────────── */
+.boing{ animation: boing .68s var(--ease); }
+@keyframes boing{
+  0%   { transform: scale(1) rotate(0deg); }
+  24%  { transform: scale(1.16) rotate(-5deg); }
+  44%  { transform: scale(.94) rotate(4deg); }
+  64%  { transform: scale(1.07) rotate(-2.5deg); }
+  82%  { transform: scale(.985) rotate(1deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* ── 한 줄 말풍선 (quip) ────────────────────────────────────────────────── */
+.quip{
+  position: absolute;
+  z-index: 14;
+  left: 50%;
+  top: 74%;
+  transform: translate(-50%, -50%) scale(.55);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--ink);
+  color: #ffffff;
+  font-size: clamp(9.5px, calc(var(--cw) * .070), 11.5px);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+  padding: 4px 10px 5px;
+  border-radius: 999px;
+  transition: transform .3s var(--ease), opacity .18s ease;
+}
+.quip.on{ transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.cell.light .quip{ top: 82%; }
+.cell.photo .quip{ top: 80%; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   모달 공통
+   ═══════════════════════════════════════════════════════════════════════════ */
+.modal{
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .28s ease, visibility 0s linear .28s;
+}
+.modal.on{
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .28s ease, visibility 0s;
+}
+.modal .backdrop{
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 20, 38, .56);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  cursor: pointer;
+}
+
+.x{
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 8;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .25s var(--ease);
+}
+.x:hover{ background: var(--ink); color: #ffffff; transform: rotate(90deg); }
+
+/* ── 사진 라이트박스 ────────────────────────────────────────────────────── */
+.lightbox{
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(220px, 292px);
+  background: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: 22px;
+  overflow: hidden;
+  max-width: min(94vw, 900px);
+  max-height: 94dvh;
+  transform: translateY(16px) scale(.97);
+  transition: transform .34s var(--ease);
+}
+.modal.on .lightbox{ transform: none; }
+
+.lb-img{
+  position: relative;
+  width: min(72vh, 58vw, 540px);
+  aspect-ratio: 1 / 1;
+  background: var(--lav);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.lb-img img{
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+.lb-img img[hidden]{ display: none; }
+.lb-ph{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--lav-num);
+}
+.lb-ph[hidden]{ display: none; }
+.lb-ph span{
+  font-family: "Fredoka", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 600;
+  font-size: clamp(64px, 10vw, 104px);
+  line-height: 1;
+  letter-spacing: .02em;
+}
+.lb-ph small{
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #a99cc2;
+}
+
+.lb-info{
+  padding: 30px 24px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.lb-date{
+  align-self: flex-start;
+  padding: 3px 11px 4px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  line-height: 1.3;
+}
+.lb-info h2{
+  margin: 0;
+  font-size: clamp(22px, 2.3vw, 28px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.03em;
+  word-break: keep-all;
+}
+.lb-memo{
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.78;
+  color: #56514b;
+  word-break: keep-all;
+}
+.lb-nav{
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lb-nav button{
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .2s var(--ease);
+}
+.lb-nav button:hover{ background: var(--ink); color: #ffffff; transform: scale(1.05); }
+#lbCount{
+  margin: 0 4px;
+  font-size: 11.5px;
+  letter-spacing: .08em;
+  color: #8a857d;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 1주년 편지 ─────────────────────────────────────────────────────────── */
+.letter{
+  position: relative;
+  width: min(92vw, 560px);
+  max-height: 90dvh;
+  overflow: auto;
+  background: #ffffff;
+  border: 1.5px solid var(--ink);
+  border-radius: 22px;
+  padding: 34px clamp(24px, 5.5vw, 52px) 28px;
+  transform: translateY(18px) scale(.97);
+  transition: transform .36s var(--ease);
+}
+.modal.on .letter{ transform: none; }
+
+.letter-seal{
+  display: block;
+  width: 92px;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto 10px;
+}
+.letter-head{
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  color: #8a857d;
+  margin-bottom: 10px;
+}
+.letter h2{
+  margin: 0 0 24px;
+  text-align: center;
+  font-size: clamp(22px, 3vw, 27px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+.letter-body{
+  white-space: pre-line;
+  font-size: 15.5px;
+  line-height: 1.95;
+  color: #2a2723;
+  word-break: keep-all;
+}
+.letter-sign{
+  margin-top: 22px;
+  text-align: right;
+  font-size: 14px;
+  color: #2a2723;
+}
+.letter-hint{
+  margin: 26px 0 0;
+  padding-top: 13px;
+  border-top: 1px dashed #d8d3ca;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #a09b92;
+  text-align: center;
+  word-break: keep-all;
+}
+.letter-hint:empty{ display: none; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   모바일: 5×5 체커보드를 그대로 유지 (전체가 한 화면에 들어와요)
+   ═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 640px){
+  :root{
+    --board: min(94vw, 58vh, 460px);
+  }
+  body{ padding-top: 14px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+  .stage{ gap: 12px; }
+
+  .masthead{ gap: 7px; }
+  .masthead-row{ flex-direction: column; gap: 8px; }
+  .masthead-eyebrow{ font-size: 9.5px; letter-spacing: .32em; text-indent: .32em; }
+  .masthead-title{ font-size: clamp(24px, 7vw, 28px); }
+  .masthead-badge{ font-size: 10.5px; padding: .44em .95em .48em; }
+
+  .colophon{ gap: 9px; }
+  .colophon-note{ font-size: 10.5px; letter-spacing: .055em; }
+  .letter-btn{ font-size: 12px; padding: .52em 1.2em .56em; }
+
+  .pill{
+    min-width: calc(var(--cw) * .46);
+    padding: .3em .6em .34em;
+    font-size: clamp(9px, calc(var(--cw) * .12), 11.5px);
+    border-width: clamp(1.1px, calc(var(--cw) * .014), 1.8px);
+  }
+  .pill.pill-emoji{
+    font-size: clamp(11px, calc(var(--cw) * .15), 14px);
+    padding: .14em .45em .18em;
+  }
+  .pill.pill-cjk{
+    font-size: clamp(9.8px, calc(var(--cw) * .132), 12.5px);
+  }
+  .pill.tl{ left:  calc(var(--cw) * -.22); top:    calc(var(--cw) * .06); }
+  .pill.tr{ right: calc(var(--cw) * -.28); top:    calc(var(--cw) * .09); }
+  .pill.bl{ left:  calc(var(--cw) * -.15); bottom: calc(var(--cw) * .10); }
+  .pill.br{ right: calc(var(--cw) * -.22); bottom: calc(var(--cw) * .08); }
+
+  .quip{ font-size: clamp(8.5px, calc(var(--cw) * .095), 11px); padding: 3px 8px 4px; }
+}
+
+/* 좁은 화면 라이트박스: 위아래로 쌓기 */
+@media (max-width: 720px){
+  .lightbox{
+    grid-template-columns: 1fr;
+    width: min(94vw, 460px);
+    max-height: 92dvh;
+    overflow: auto;
+  }
+  .lb-img{
+    width: 100%;
+    height: min(94vw, 54dvh);
+    aspect-ratio: auto;
+  }
+  .lb-info{ padding: 18px 20px 20px; gap: 10px; }
+  .lb-nav{ padding-top: 4px; }
+  .x{ top: 10px; right: 10px; }
+}
+
+/* ── 모션 최소화 설정 존중 ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
