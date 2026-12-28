@@ -237,6 +237,41 @@ html:not(.cd-lock) .countdown{ display: none; }
   to  { transform: translateY(calc(var(--card-w) * -.017)); }
 }
 
+/* ── v8 도착 콘페티 버스트 — 열린 화면 두 친구 주변에서 팡! ──────────────── */
+.cd-arrived{
+  transform-origin: 50% 100%;
+  transition: transform .18s var(--ease);
+}
+/* 열린 상태에서만 두 친구가 클릭/탭 가능 (다시 누르면 콘페티 한 번 더 → 이스터에그) */
+.countdown[data-state="open"] .cd-arrived{
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.countdown[data-state="open"] .cd-arrived:active{ transform: scale(.93); }
+.cd-arrived.cd-pop .cd-duo{
+  transform-origin: 50% 100%;
+  animation: cd-duo-pop .46s var(--ease);
+}
+@keyframes cd-duo-pop{
+  0%  { transform: scale(1) translateY(0); }
+  26% { transform: scale(1.11, .89) translateY(2%); }
+  54% { transform: scale(.95, 1.06) translateY(-5%); }
+  78% { transform: scale(1.03, .98) translateY(0); }
+  100%{ transform: scale(1) translateY(0); }
+}
+/* 콘페티 캔버스 — 화면 전체에 덮되 클릭은 절대 가로채지 않음 */
+.cd-confetti{
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  display: block;
+  pointer-events: none;
+}
+
 /* ── 버튼 + 작은 안내 문구 ──────────────────────────────────────────────── */
 .cd-cta{
   display: flex;
@@ -327,4 +362,7 @@ html:not(.cd-lock) .countdown{ display: none; }
 @media (prefers-reduced-motion: reduce){
   .cd-walker{ animation: none; }
   .cd-hearts{ animation: none; }
+  .cd-arrived{ transition: none; }
+  .cd-arrived.cd-pop .cd-duo{ animation: none; }
+  .cd-confetti{ display: none; }
 }
