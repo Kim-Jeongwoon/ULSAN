@@ -129,7 +129,7 @@
     return btn;
   }
 
-  /* ── 옅은 흰 칸: 오브제 8개 (날개 하트 = 편지 버튼) ──────────────────── */
+  /* ── 옅은 흰 칸: 오브제 8개 (모두 누르면 톡 튀며 한 줄 말풍선) ─────────── */
   function buildObjCell() {
     var o = OBJECTS[objIdx++];
     var btn = document.createElement('button');
@@ -146,23 +146,6 @@
     img.style.setProperty('--ow', String((o.w || 72) / 100));
     img.style.setProperty('--oh', String((o.h || 72) / 100));
     btn.appendChild(img);
-
-    if (o.letter) {
-      btn.classList.add('letter-cell');
-      btn.setAttribute('aria-label', (o.alt || '하트') + ' — 1주년 편지 열기');
-      if (o.hint) {
-        var hint = document.createElement('span');
-        hint.className = 'hint';
-        hint.textContent = o.hint;
-        hint.setAttribute('aria-hidden', 'true');
-        btn.appendChild(hint);
-      }
-      btn.addEventListener('click', function () {
-        boing(img, 520);
-        openLetter();
-      });
-      return btn;
-    }
 
     btn.setAttribute('aria-label', (o.alt || '오브제') + ' — 톡');
     btn.addEventListener('click', function () {

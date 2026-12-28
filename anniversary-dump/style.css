@@ -329,37 +329,6 @@ body{
 }
 .cell.light:hover .obj{ transform: scale(1.05) rotate(-2.5deg); }
 
-/* 날개 하트(편지 버튼) 칸: 위쪽에 아주 작은 open letter ♥ 알약 */
-.letter-cell .hint{
-  position: absolute;
-  top: 4.5%;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 6;
-  display: inline-flex;
-  align-items: center;
-  padding: .22em .62em .26em;
-  background: #ffffff;
-  border: clamp(1px, calc(var(--cw) * .009), 1.8px) solid var(--ink);
-  border-radius: 999px;
-  font-family: "Fredoka", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: clamp(8px, calc(var(--cw) * .066), 11.5px);
-  font-weight: 600;
-  letter-spacing: .01em;
-  line-height: 1.1;
-  color: var(--ink);
-  white-space: nowrap;
-  pointer-events: none;
-  user-select: none;
-  animation: hint-bob 2.4s ease-in-out infinite;
-}
-@keyframes hint-bob{
-  0%, 100% { transform: translateX(-50%) translateY(0) rotate(-2deg); }
-  50%      { transform: translateX(-50%) translateY(-2px) rotate(2deg); }
-}
-.letter-cell:hover .hint{ animation-play-state: paused; }
-.letter-cell:hover .obj{ transform: scale(1.06) rotate(2deg); }
-
 /* ── 톡 튀는 애니메이션 (오브제 클릭) ───────────────────────────────────── */
 .boing{ animation: boing .68s var(--ease); }
 @keyframes boing{
@@ -668,11 +637,6 @@ body{
   .pill.bl{ left:  calc(var(--cw) * -.15); bottom: calc(var(--cw) * .10); }
   .pill.br{ right: calc(var(--cw) * -.22); bottom: calc(var(--cw) * .08); }
 
-  .letter-cell .hint{
-    top: 3%;
-    font-size: clamp(6.5px, calc(var(--cw) * .085), 9px);
-    padding: .2em .5em .24em;
-  }
   .quip{ font-size: clamp(8.5px, calc(var(--cw) * .095), 11px); padding: 3px 8px 4px; }
 }
 
