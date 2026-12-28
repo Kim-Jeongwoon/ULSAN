@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   1 year · photo dump — countdown.js  (v7 카운트다운 오프닝)
+   1 year · photo dump — countdown.js  (v7 카운트다운 오프닝 + v10 풀스크린 콘페티 샤워)
    · 목표: 2026-12-31 00:00:00 KST — 정각이 되면 잠금이 풀립니다.
    · 기본 접속   : 정각 전이면 잠긴 카운트다운만(체커보드 숨김), 지나면 열린 화면.
                    카운트다운이 00:00:00:00 이 되면 그 자리에서 열린 화면으로 전환.
@@ -133,82 +133,94 @@
   if (els.openBtn) els.openBtn.addEventListener('click', enterMain);
 
   /* ═══════════════════════════════════════════════════════════════════════
-     v8 도착 콘페티 버스트 — 열린 화면이 되는 순간 '팡!' 파스텔 콘페티 + 미니 하트
+     v10 풀스크린 콘페티 샤워 — 열린 화면이 되는 순간 화면 전체(가로·세로 0~100%)가
+     콘페티로 꽉 차게 쏟아짐
      · 순수 Canvas (외부 라이브러리 없음) · pointer-events: none
-     · open-duo 두 친구 중심/머리 위에서 부챗꼴로 튀어 올랐다 살랑살랑 낙하
+     · 두 겹 레이어:
+         - 뒤(.cd-confetti-back, z-index 0) : #countdown 배경 위, 본문(헤더·타이머 카드·
+           두 친구·버튼, .cd-body z-index 2) 아래. 조각 대부분(데스크톱 206 · 모바일 121)이 여기서
+         - 앞(.cd-confetti-front, z-index 6) : 작은 도트·미니 하트 소수(데스크톱 12 · 모바일 6)만
+     · 초기 버스트: 화면 전체를 격자로 채운 낙하 샤워(이미 상·중·하·좌·중·우 전 영역)
+       + 좌·우 하단 모서리 · 중앙 하단 분수 · 좌우 측면 캐논이 힘차게 솟아 퍼짐
+     · 약 3.5~4.4초 동안 흩날린 뒤 부드럽게 페이드아웃 → 캔버스 DOM 제거
+     · 낙하 조각은 화면 아래로 빠져나가면 위에서 다시 이어 내려와 수명 끝까지 화면이 비지 않음
+     · 두 친구를 다시 탭하면 남은 조각을 정리하고 전체 버스트를 한 번 더
      · prefers-reduced-motion: reduce 면 생략
      ═══════════════════════════════════════════════════════════════════════ */
   var confetti = (function () {
-    var PALETTE = ['#FF6EA3', '#F7A8C4', '#C8B6E8', '#FFE08A', '#98D8C2', '#A9C8F0', '#FFB085'];
-    var HEART_COLORS = ['#FF6EA3', '#F7A8C4', '#C8B6E8', '#FFB085'];
-    var SPARK_COLORS = ['#FF6EA3', '#C8B6E8', '#FFE08A', '#F7A8C4', '#A9C8F0'];
+    var PALETTE = ['#FF5E99', '#FFA6C9', '#A88BE8', '#FFD25A', '#6FD0B0', '#7EB0F2', '#FF9966'];
+    var HEART_COLORS = ['#FF5E99', '#FFA6C9', '#FF9966', '#A88BE8'];
+    var SPARK_COLORS = ['#FFD25A', '#FF5E99', '#A88BE8', '#6FD0B0', '#7EB0F2'];
     var G = 1000;                       /* 중력 (px/s²) */
-    var canvas = null, ctx = null, dpr = 1, vw = 0, vh = 0;
+    var canvasB = null, canvasF = null, ctxB = null, ctxF = null, dpr = 1, vw = 0, vh = 0;
     var parts = [];
     var raf = 0, lastTs = 0, wave2 = 0, popTimer = 0;
     var reduced = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
     var arrived = document.getElementById('cdArrived');
-    var duoImg = cd.querySelector('.cd-duo');
 
     function rnd(a, b) { return a + Math.random() * (b - a); }
     function pick(arr) { return arr[(Math.random() * arr.length) | 0]; }
 
-    function ensureCanvas() {
-      if (canvas) return;
-      canvas = document.createElement('canvas');
-      canvas.className = 'cd-confetti';
-      canvas.setAttribute('aria-hidden', 'true');
-      cd.appendChild(canvas);
-      ctx = canvas.getContext('2d');
-      sizeCanvas();
+    function ensureCanvases() {
+      if (canvasB) return;
+      canvasB = document.createElement('canvas');
+      canvasB.className = 'cd-confetti cd-confetti-back';
+      canvasB.setAttribute('aria-hidden', 'true');
+      cd.appendChild(canvasB);
+      ctxB = canvasB.getContext('2d');
+      canvasF = document.createElement('canvas');
+      canvasF.className = 'cd-confetti cd-confetti-front';
+      canvasF.setAttribute('aria-hidden', 'true');
+      cd.appendChild(canvasF);
+      ctxF = canvasF.getContext('2d');
+      sizeCanvases();
     }
 
-    function sizeCanvas() {
-      if (!canvas || !ctx) return;
+    function sizeCanvases() {
+      if (!canvasB || !ctxB || !canvasF || !ctxF) return;
       vw = window.innerWidth || root.clientWidth || 390;
       vh = window.innerHeight || root.clientHeight || 800;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(vw * dpr));
-      canvas.height = Math.max(1, Math.round(vh * dpr));
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var w = Math.max(1, Math.round(vw * dpr));
+      var h = Math.max(1, Math.round(vh * dpr));
+      canvasB.width = w; canvasB.height = h; ctxB.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvasF.width = w; canvasF.height = h; ctxF.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    window.addEventListener('resize', function () { if (canvas) sizeCanvas(); });
+    window.addEventListener('resize', function () { if (canvasB) sizeCanvases(); });
 
-    /* 버스트 발생점: 정면 두 친구의 머리 위쪽 중앙 */
-    function getOrigin() {
-      var r = duoImg ? duoImg.getBoundingClientRect() : null;
-      if (r && r.width > 0) {
-        var hh = r.height > 4 ? r.height : r.width * 0.796;   /* 스프라이트 비율 147:117 */
-        return { x: r.left + r.width * 0.5, y: r.top + hh * 0.20 };
-      }
-      return { x: vw * 0.5, y: vh * 0.42 };
+    /* v10: v9보다 ~1.25배 키운 조각 크기 (k = 앞 레이어 미니 배율) */
+    function sizePiece(p, kind, s, k) {
+      k = k || 1;
+      if (kind === 'heart') { p.size = rnd(10.5, 17) * s * k; }
+      else if (kind === 'dot') { p.size = rnd(3.0, 5.2) * s * k; }
+      else if (kind === 'ribbon') { p.size = rnd(18, 30) * s * k; p.baseW = rnd(4.4, 6.4) * s * k; p.baseH = p.size; }
+      else { p.baseW = rnd(8, 15.5) * s * k; p.baseH = rnd(5, 9.5) * s * k; }
     }
 
+    /* 캐논/버스트 조각 — 화면 밖에서 위로 쏘아 올려 포물선을 그리는 조각 */
     function makePiece(o, ang, vmax) {
       var roll = Math.random();
       var kind = roll < 0.46 ? 'rect' : roll < 0.66 ? 'ribbon' : roll < 0.82 ? 'dot' : 'heart';
       var s = o.scale;
       var p = {
-        kind: kind,
+        kind: kind, layer: 'back',
         x: o.origin.x + rnd(-4, 4) * s,
         y: o.origin.y + rnd(-4, 4) * s,
         vx: 0, vy: 0,
         color: kind === 'heart' ? pick(HEART_COLORS) : pick(PALETTE),
         baseW: 0, baseH: 0, size: 0,
         ang: rnd(0, Math.PI * 2), vr: rnd(-1, 1) * rnd(4, 13),
-        phase: rnd(0, Math.PI * 2), freq: rnd(2.6, 5.2), sway: rnd(8, 22) * s,
+        phase: rnd(0, Math.PI * 2), freq: rnd(2.6, 5.2), sway: rnd(10, 26) * s,
         flipPhase: rnd(0, Math.PI * 2), flipFreq: rnd(4.5, 8.5),
-        age: 0, life: rnd(2.15, 2.6),
+        age: 0, life: rnd(3.5, 4.4),
         dragX: rnd(1.5, 2.4),
         dragY: kind === 'dot' ? rnd(1.7, 2.1) : kind === 'heart' ? rnd(1.9, 2.4) : rnd(2.0, 2.7),
         riseDrag: rnd(0.25, 0.5),
-        grav: kind === 'heart' ? 0.80 : kind === 'ribbon' ? 0.86 : kind === 'dot' ? 1.0 : 0.95
+        grav: kind === 'heart' ? 0.80 : kind === 'ribbon' ? 0.86 : kind === 'dot' ? 1.0 : 0.95,
+        recycle: false
       };
-      if (kind === 'heart') { p.size = rnd(8.5, 14) * s; }
-      else if (kind === 'dot') { p.size = rnd(2.4, 4.2) * s; }
-      else if (kind === 'ribbon') { p.size = rnd(15, 25) * s; p.baseW = rnd(3.6, 5.2) * s; p.baseH = p.size; }
-      else { p.baseW = rnd(6.5, 12.5) * s; p.baseH = rnd(4.2, 8) * s; }
+      sizePiece(p, kind, s, 1);
       var sp = vmax * rnd(o.speedMin, 1);
       /* ang: 0 = 바로 위, + = 오른쪽 */
       p.vx = Math.sin(ang) * sp;
@@ -216,38 +228,97 @@
       return p;
     }
 
-    function fan(o) {
+    /* 화면 밖 모서리·측면·중앙 하단에서 비스듬히 위로 쏘아 올리는 캐논 버스트
+       o.angle: 발사 중심각 (0 = 바로 위, + = 오른쪽) */
+    function cannon(o) {
       var n = o.count, i;
-      var angs = [];
+      var headroom = Math.max(120, o.origin.y - 12);
+      var vmax = Math.sqrt(2 * G * headroom) * o.power;
       for (i = 0; i < n; i++) {
         var t = n > 1 ? i / (n - 1) : 0.5;
-        angs.push(-o.spread + 2 * o.spread * t + rnd(-0.09, 0.09));
+        var ang = o.angle + (2 * t - 1) * o.spread + rnd(-0.08, 0.08);
+        parts.push(makePiece(o, ang, vmax));
       }
-      for (i = angs.length - 1; i > 0; i--) {          /* 각도 순서 섞기 */
-        var k = (Math.random() * (i + 1)) | 0, tmp = angs[i]; angs[i] = angs[k]; angs[k] = tmp;
-      }
-      /* 위쪽 화면 밖으로 너무 세게 날아가지 않게 천장 높이 기준으로 속도 제한 */
-      var headroom = Math.max(90, o.origin.y - 14);
-      var vmax = Math.sqrt(2 * G * headroom) * o.power;
-      for (i = 0; i < n; i++) parts.push(makePiece(o, angs[i], vmax));
-      /* 팡! 하고 짧게 퍼지는 방사형 스파크 */
+      /* 포구에서 짧게 번지는 방향성 스파크 */
+      var dir = o.angle - Math.PI / 2;   /* 캔버스 각도: 0 = 오른쪽, 위 = -π/2 */
+      var sc = o.scale;
       for (i = 0; i < (o.sparks || 0); i++) {
-        var sa = -Math.PI + (i + 0.5) / o.sparks * Math.PI * 2 + rnd(-0.14, 0.14);
+        var sa = dir + rnd(-0.62, 0.62);
         parts.push({
-          kind: 'spark',
+          kind: 'spark', layer: 'back',
           x: o.origin.x, y: o.origin.y,
           ang: sa,
-          travel: rnd(24, 46) * o.scale * (0.85 + 0.3 * o.power),
-          len: rnd(12, 24) * o.scale,
-          width: rnd(2.6, 3.8) * o.scale,
+          travel: rnd(26, 54) * sc * (0.8 + 0.35 * o.power),
+          len: rnd(12, 22) * sc,
+          width: rnd(2.4, 3.6) * sc,
           color: pick(SPARK_COLORS),
-          age: 0, life: rnd(0.30, 0.40)
+          age: 0, life: rnd(0.30, 0.42)
         });
+      }
+    }
+
+    /* v10: 화면 전체(가로·세로 0~100%)를 격자로 채워 낙하하는 샤워 조각.
+       한 칸에 하나씩 고르게 심어 두므로 버스트 첫 순간부터 상·중·하·좌·중·우가
+       모두 콘페티로 차 있음 */
+    function makeFieldPiece(o, x, y) {
+      var roll = Math.random();
+      var kind;
+      if (o.layer === 'front') kind = roll < 0.72 ? 'dot' : 'heart';
+      else kind = roll < 0.44 ? 'rect' : roll < 0.64 ? 'ribbon' : roll < 0.81 ? 'heart' : 'dot';
+      var s = o.scale;
+      var p = {
+        kind: kind, layer: o.layer || 'back',
+        x: x, y: y,
+        vx: rnd(-34, 34), vy: rnd(56, 138),
+        color: kind === 'heart' ? pick(HEART_COLORS) : pick(PALETTE),
+        baseW: 0, baseH: 0, size: 0,
+        ang: rnd(-0.7, 0.7), vr: rnd(-1, 1) * rnd(1.2, 4.0),
+        phase: rnd(0, Math.PI * 2), freq: rnd(1.8, 3.4), sway: rnd(16, 40) * s,
+        flipPhase: rnd(0, Math.PI * 2), flipFreq: rnd(3.2, 6.0),
+        age: 0, life: rnd(3.5, 4.4),
+        dragX: rnd(1.8, 2.6),
+        dragY: kind === 'heart' ? rnd(1.55, 1.85) : rnd(1.45, 1.95),
+        riseDrag: 0.4,
+        grav: kind === 'heart' ? 0.82 : kind === 'ribbon' ? 0.90 : kind === 'dot' ? 1.0 : 0.96,
+        recycle: true
+      };
+      sizePiece(p, kind, s, o.mini ? 0.78 : 1);
+      p.delay = rnd(0, o.delayMax || 0) / 1000;   /* ms → s */
+      p.age = -p.delay;
+      return p;
+    }
+
+    function field(o) {
+      var cols = o.cols, rows = o.rows, i;
+      var cells = cols * rows;
+      var yStart = -vh * 0.05;      /* 맨 윗줄은 화면 위로 살짝 걸치게 — 낙하 직후 상단까지 꽉 참 */
+      var span = vh * 1.01;         /* -5% ~ 96% */
+      for (i = 0; i < cells; i++) {
+        var c = i % cols, r = (i / cols) | 0;
+        parts.push(makeFieldPiece(o,
+          (c + rnd(0.10, 0.90)) / cols * vw,
+          yStart + (r + rnd(0.10, 0.90)) / rows * span));
+      }
+      /* 격자 수보다 많으면 남는 조각은 무작위로 한 번 더 */
+      for (i = cells; i < o.count; i++) {
+        parts.push(makeFieldPiece(o, rnd(0, vw), rnd(-vh * 0.05, vh * 0.96)));
+      }
+    }
+
+    /* v10: 화면 맨 위 가장자리(0~수 %)를 채우는 추가 조각 — 낙하가 시작되자마자
+       위쪽 여백 없이 바로 상단부터 콘페티가 보이도록 */
+    function topEdge(o) {
+      var n = o.count, i;
+      for (i = 0; i < n; i++) {
+        var p = makeFieldPiece(o, (i + rnd(0.15, 0.85)) / n * vw, -rnd(10, vh * 0.085));
+        p.vy = rnd(70, 140);
+        parts.push(p);
       }
     }
 
     function update(p, dt) {
       p.age += dt;
+      if (p.age < 0) return true;        /* 지연 등장 대기 */
       if (p.age >= p.life) return false;
       if (p.kind === 'spark') return true;
       if (p.vy < 0) {                      /* 상승: 빠르게 올랐다가 꼭대기에서 감속 */
@@ -263,94 +334,114 @@
       p.x += Math.cos(p.phase) * p.sway * dt * (p.vy > 0 ? 1 : 0.35);
       p.ang += p.vr * dt;
       p.vr *= Math.exp(-0.55 * dt);
+      if (p.recycle) {
+        /* 좌우 가장자리에서 살짝 붙잡고, 아래로 나가면 위에서 다시 이어 내려옴 */
+        if (p.x < -18) { p.x = -18; p.vx = Math.abs(p.vx) * 0.5; }
+        else if (p.x > vw + 18) { p.x = vw + 18; p.vx = -Math.abs(p.vx) * 0.5; }
+        if (p.y > vh + 26 && p.age < p.life - 1.15) {
+          p.y = -22 - rnd(0, 26);
+          p.x = rnd(0, vw);
+          p.vy = rnd(52, 120);
+          p.vx = rnd(-30, 30);
+        }
+      } else if (p.y > vh + 60 || p.x < -80 || p.x > vw + 80) {
+        return false;                    /* 캐논 조각이 화면 밖으로 빠져나가면 정리 */
+      }
       return true;
     }
 
-    function roundRect(x, y, w, h, r) {
+    function roundRect(c, x, y, w, h, r) {
       r = Math.min(r, w / 2, h / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
     }
 
     /* 통통한 미니 하트 (원 두 개 + 삼각형) */
-    function drawHeart(s) {
+    function drawHeart(c, s) {
       var r = s * 0.27;
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.95 + r, -r * 0.5);
-      ctx.arc(-r * 0.95, -r * 0.5, r, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.moveTo(r * 0.95 + r, -r * 0.5);
-      ctx.arc(r * 0.95, -r * 0.5, r, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.moveTo(-r * 1.62, r * 0.05);
-      ctx.lineTo(r * 1.62, r * 0.05);
-      ctx.lineTo(0, r * 2.05);
-      ctx.closePath();
-      ctx.fill();
+      c.beginPath();
+      c.moveTo(-r * 0.95 + r, -r * 0.5);
+      c.arc(-r * 0.95, -r * 0.5, r, 0, Math.PI * 2);
+      c.closePath();
+      c.moveTo(r * 0.95 + r, -r * 0.5);
+      c.arc(r * 0.95, -r * 0.5, r, 0, Math.PI * 2);
+      c.closePath();
+      c.moveTo(-r * 1.62, r * 0.05);
+      c.lineTo(r * 1.62, r * 0.05);
+      c.lineTo(0, r * 2.05);
+      c.closePath();
+      c.fill();
     }
 
-    function draw(p) {
+    function draw(c, p) {
       var t = Math.min(1, p.age / p.life);
       if (p.kind === 'spark') {
         var e = 1 - Math.pow(1 - Math.min(1, t / 0.92), 2.4);
         var d = p.travel * e, l = p.len * (1 - 0.55 * t);
         var cs = Math.cos(p.ang), sn = Math.sin(p.ang);
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, 1 - t) * 0.92;
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = p.width * (1 - 0.45 * t);
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(p.x + cs * d, p.y + sn * d);
-        ctx.lineTo(p.x + cs * (d + l), p.y + sn * (d + l));
-        ctx.stroke();
-        ctx.restore();
+        c.save();
+        c.globalAlpha = Math.max(0, 1 - t) * 0.92;
+        c.strokeStyle = p.color;
+        c.lineWidth = p.width * (1 - 0.45 * t);
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(p.x + cs * d, p.y + sn * d);
+        c.lineTo(p.x + cs * (d + l), p.y + sn * (d + l));
+        c.stroke();
+        c.restore();
         return;
       }
-      var alpha = t < 0.6 ? 1 : Math.max(0, 1 - (t - 0.6) / 0.4);
+      /* 마지막 30% 구간(약 1.1~1.3초)에서 부드럽게 페이드아웃 */
+      var alpha = t < 0.70 ? 1 : Math.max(0, 1 - (t - 0.70) / 0.30);
+      if (p.layer === 'front') alpha *= 0.88;
       if (alpha <= 0) return;
       var pop = 0.45 + 0.55 * (1 - Math.pow(1 - Math.min(1, p.age / 0.1), 3));
-      ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.fillStyle = p.color;
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.ang);
+      c.save();
+      c.globalAlpha = alpha;
+      c.fillStyle = p.color;
+      c.translate(p.x, p.y);
+      c.rotate(p.ang);
       if (p.kind === 'heart') {
-        drawHeart(p.size * pop);
+        drawHeart(c, p.size * pop);
       } else if (p.kind === 'dot') {
-        ctx.beginPath();
-        ctx.arc(0, 0, p.size * pop, 0, Math.PI * 2);
-        ctx.fill();
+        c.beginPath();
+        c.arc(0, 0, p.size * pop, 0, Math.PI * 2);
+        c.fill();
       } else if (p.kind === 'ribbon') {
         /* 리본: 좌우로 뒤집히며 펄럭임 */
         var fl = Math.cos(p.age * p.flipFreq + p.flipPhase);
-        ctx.scale((0.72 + 0.28 * Math.abs(fl)) * pop, (0.34 + 0.66 * Math.abs(fl)) * pop);
-        roundRect(-p.baseW / 2, -p.baseH / 2, p.baseW, p.baseH, p.baseW / 2);
-        ctx.fill();
+        c.scale((0.72 + 0.28 * Math.abs(fl)) * pop, (0.34 + 0.66 * Math.abs(fl)) * pop);
+        roundRect(c, -p.baseW / 2, -p.baseH / 2, p.baseW, p.baseH, p.baseW / 2);
+        c.fill();
       } else {
         /* 종이 사각 조각: 뒤집히며 날아가는 느낌 */
         var f2 = Math.cos(p.age * p.flipFreq + p.flipPhase);
-        ctx.scale(pop, (0.42 + 0.58 * Math.abs(f2)) * pop);
-        roundRect(-p.baseW / 2, -p.baseH / 2, p.baseW, p.baseH, 1.6);
-        ctx.fill();
+        c.scale(pop, (0.42 + 0.58 * Math.abs(f2)) * pop);
+        roundRect(c, -p.baseW / 2, -p.baseH / 2, p.baseW, p.baseH, 1.6);
+        c.fill();
       }
-      ctx.restore();
+      c.restore();
     }
 
     function step(ts) {
       raf = 0;
-      if (!canvas || !ctx) return;
+      if (!canvasB || !ctxB || !canvasF || !ctxF) return;
       var dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 1 / 60;
       lastTs = ts;
-      ctx.clearRect(0, 0, vw, vh);
+      ctxB.clearRect(0, 0, vw, vh);
+      ctxF.clearRect(0, 0, vw, vh);
       var alive = [], i;
       for (i = 0; i < parts.length; i++) {
-        if (update(parts[i], dt)) { alive.push(parts[i]); draw(parts[i]); }
+        var p = parts[i];
+        if (update(p, dt)) {
+          alive.push(p);
+          if (p.age >= 0) draw(p.layer === 'front' ? ctxF : ctxB, p);
+        }
       }
       parts = alive;
       if (parts.length || wave2) { raf = requestAnimationFrame(step); }
@@ -358,8 +449,20 @@
     }
 
     function cleanup() {
-      if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
-      canvas = null; ctx = null; parts = []; lastTs = 0;
+      if (canvasB && canvasB.parentNode) canvasB.parentNode.removeChild(canvasB);
+      if (canvasF && canvasF.parentNode) canvasF.parentNode.removeChild(canvasF);
+      canvasB = canvasF = null; ctxB = ctxF = null; parts = []; lastTs = 0; raf = 0;
+    }
+
+    /* 조각 수를 캔버스 data-* 에 기록 (검증용) */
+    function tally() {
+      var b = 0, f = 0, i;
+      for (i = 0; i < parts.length; i++) {
+        if (parts[i].kind === 'spark') continue;
+        if (parts[i].layer === 'front') f++; else b++;
+      }
+      if (canvasB) canvasB.setAttribute('data-pieces', String(b));
+      if (canvasF) canvasF.setAttribute('data-pieces', String(f));
     }
 
     function bounce() {
@@ -374,21 +477,41 @@
     function fire() {
       if (reduced.matches) return;
       if (state !== 'open' || leaving) return;
-      ensureCanvas();
-      if (!ctx) return;
-      if (parts.length > 130) parts.length = 0;
-      var origin = getOrigin();
-      var scale = Math.max(0.86, Math.min(1.18, Math.min(vw, 900) / 760));
-      var big = vw < 520;
-      /* 1차: 크게 팡! */
-      fan({ origin: origin, scale: scale, count: big ? 42 : 52, spread: 1.15, speedMin: 0.42, power: 0.98, sparks: 12 });
-      /* 2차: 160ms 뒤 작게 한 번 더 퐁 */
+      ensureCanvases();
+      if (!ctxB || !ctxF) return;
+      if (parts.length > 260) parts.length = 0;
+      var scale = Math.max(0.70, Math.min(1.20, Math.min(vw, 1000) / 760));
+      var small = vw < 520;
+      var frontScale = scale * (small ? 1.25 : 0.95);
+
+      /* 1) 화면 전체를 격자로 채우는 낙하 샤워 (뒤 레이어)
+            — 버스트 첫 순간부터 위·중간·아래·왼쪽·가운데·오른쪽 전 영역이 꽉 참 */
+      field({ scale: scale, count: small ? 72 : 120, cols: small ? 6 : 12, rows: small ? 12 : 10, delayMax: 80 });
+      topEdge({ scale: scale, count: small ? 5 : 8, delayMax: 70 });
+      /* 1b) 앞 레이어 — 작은 도트·미니 하트 소수만 (깊이감, 글자·숫자는 가리지 않게) */
+      field({ scale: frontScale, count: small ? 6 : 12, cols: small ? 3 : 4, rows: small ? 2 : 3, delayMax: 90, layer: 'front', mini: true });
+
+      /* 2) 좌·우 하단 모서리 캐논 → 대각선 위로 팡! */
+      cannon({ origin: { x: -8, y: vh * 0.92 }, scale: scale, count: small ? 8 : 14, angle: 0.66, spread: 0.42, speedMin: 0.48, power: 1.00, sparks: small ? 3 : 5 });
+      cannon({ origin: { x: vw + 8, y: vh * 0.92 }, scale: scale, count: small ? 8 : 14, angle: -0.66, spread: 0.42, speedMin: 0.48, power: 1.00, sparks: small ? 3 : 5 });
+      /* 3) 중앙 하단 분수 → 위로 힘차게 솟아 좌우로 넓게 퍼짐 */
+      cannon({ origin: { x: vw * 0.5, y: vh - 4 }, scale: scale, count: small ? 12 : 24, angle: 0, spread: 0.98, speedMin: 0.46, power: 1.04, sparks: small ? 4 : 6 });
+      /* 4) 좌·우 중앙 측면 캐논 → 화면 안쪽으로 비스듬히 */
+      cannon({ origin: { x: -10, y: vh * 0.60 }, scale: scale * 0.92, count: small ? 3 : 6, angle: 0.98, spread: 0.30, speedMin: 0.46, power: 0.78, sparks: small ? 2 : 3 });
+      cannon({ origin: { x: vw + 10, y: vh * 0.60 }, scale: scale * 0.92, count: small ? 3 : 6, angle: -0.98, spread: 0.30, speedMin: 0.46, power: 0.78, sparks: small ? 2 : 3 });
+      tally();
+
+      /* 5) 150ms 뒤 두 번째 물결 (좌·우 하단 캐논 + 중앙 하단 분수) */
       if (wave2) clearTimeout(wave2);
       wave2 = setTimeout(function () {
         wave2 = 0;
-        if (!canvas || state !== 'open' || leaving) return;
-        fan({ origin: getOrigin(), scale: scale, count: 18, spread: 0.82, speedMin: 0.30, power: 0.72, sparks: 6 });
-      }, 160);
+        if (!canvasB || state !== 'open' || leaving) return;
+        cannon({ origin: { x: -8, y: vh * 0.94 }, scale: scale, count: small ? 3 : 4, angle: 0.72, spread: 0.36, speedMin: 0.44, power: 0.86, sparks: 2 });
+        cannon({ origin: { x: vw + 8, y: vh * 0.94 }, scale: scale, count: small ? 3 : 4, angle: -0.72, spread: 0.36, speedMin: 0.44, power: 0.86, sparks: 2 });
+        cannon({ origin: { x: vw * 0.5, y: vh - 4 }, scale: scale, count: small ? 4 : 6, angle: 0, spread: 0.86, speedMin: 0.42, power: 0.88, sparks: 2 });
+        tally();
+      }, 150);
+
       bounce();
       if (!raf) { lastTs = 0; raf = requestAnimationFrame(step); }
     }
@@ -401,10 +524,11 @@
       cleanup();
     }
 
-    /* 이스터에그: 열린 화면의 두 친구를 다시 클릭/탭하면 한 번 더 팡! */
+    /* 이스터에그: 열린 화면의 두 친구를 다시 클릭/탭하면 남은 조각을 정리하고 전체 버스트 한 번 더 */
     if (arrived) {
       arrived.addEventListener('click', function () {
         if (state !== 'open' || leaving) return;
+        stop();
         fire();
       });
     }
